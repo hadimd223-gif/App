@@ -1,0 +1,77 @@
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android'; id 'com.chaquo.python' }
+
+android {
+    namespace 'com.mhx.glory'
+    compileSdk 34
+    signingConfigs {
+        debug { storeFile file('../app/mhx.keystore'); storePassword 'mhxupdate'; keyAlias 'mhx'; keyPassword 'mhxupdate' }
+    }
+    defaultConfig {
+        applicationId "com.mhx.glory"
+        minSdk 24
+        targetSdk 34
+        versionCode 1000000
+        versionName "1"
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+    buildTypes {
+        // same fixed key as before, so the new APK installs over the old one
+        release { minifyEnabled false; shrinkResources false; signingConfig signingConfigs.debug }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+}
+
+// Python engine runs ON THE PHONE (Chaquopy). The .py files in src/main/python are bundled as they are.
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        pip {
+            // ALL modules the engine imports (main.py, br_engine.py, zx_reg.py, homor_rudp.py, runner.py, *_pb2.py),
+            // plus their dependencies. Versions are left free so pip picks a matching set (aiohttp needs the right yarl/multidict).
+            // blackboxprotobuf is NOT installed: it is optional (zx_reg.py, inside try/except) and its old protobuf pin would break the *_pb2 files.
+
+            // network
+            install "aiohttp"
+            install "aiohappyeyeballs"
+            install "aiosignal"
+            install "attrs"
+            install "frozenlist"
+            install "multidict"
+            install "yarl==1.18.3"       // aiohttp does "from yarl import Query": this yarl has it (the newest yarl broke it)
+            install "propcache"
+            install "httpx"
+            install "httpcore"
+            install "h11"
+            install "anyio"
+            install "sniffio"
+            install "idna"
+            install "certifi"
+            install "requests"
+            install "charset-normalizer"
+            install "urllib3"
+            install "typing_extensions"
+            // crypto / protobuf (the generated *_pb2.py files need protobuf >= 7.35.1)
+            install "pycryptodome"
+            install "protobuf>=7.35.1"
+            install "protobuf-decoder"
+            // misc
+            install "colorama"
+            install "google-play-scraper"
+            install "six"
+            // extra pure-python modules (optional features of httpx / requests / aiohttp) - installed so nothing can be missing
+            install "h2"
+            install "hpack"
+            install "hyperframe"
+            install "pysocks"
+            install "async-timeout"
+            install "exceptiongroup"
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}

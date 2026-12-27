@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MHX AI</title>
+<link rel="icon" href="/icon.png"><meta name="theme-color" content="#000000">
+<style>
+:root{--bg:#000;--p:#0b0c0e;--p2:#14161a;--p3:#1c1f24;--line:#23262c;--line2:#31353d;--tx:#ececf0;--mu:#8b909a;--ac:#5aa8ff;--ac2:#9bd0ff;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 520px at 50% -18%,rgba(60,120,220,.20) 0%,transparent 62%),var(--bg);color:var(--tx);font:15px/1.65 Inter,"SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,svg,button{-webkit-user-drag:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.m.a .txt{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.seg{display:flex;gap:6px;margin-top:2px}.seg button{flex:1;padding:10px;border-radius:14px;background:var(--p2);border:1px solid var(--line);font-weight:600}.seg button.on{background:#fff;color:#000}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:14.5px}
+.tg{width:48px;height:28px;border-radius:99px;background:var(--p3);border:1px solid var(--line2);position:relative;flex:none}.tg:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#8b909a;transition:.2s}.tg.on{background:var(--ac)}.tg.on:after{left:23px;background:#fff}
+@keyframes pulse{50%{opacity:.6}}
+button{font:inherit;cursor:pointer;border:0;color:inherit;transition:background .15s,transform .1s,opacity .15s}
+button:active{transform:scale(.96)}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--line2)}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.btn{background:#fff;color:#000;border-radius:999px;padding:11px 20px;font-weight:600}
+.btn:hover{background:#e4e6ea}
+.btn.ghost{background:var(--p3);color:var(--tx)}.btn.ghost:hover{background:#262a31}
+.btn.gold{background:linear-gradient(135deg,#d9e8ff,#8fc2ff);color:#001126}
+.logo{font-weight:700;letter-spacing:.2px;font-size:18px}
+.logo b{background:linear-gradient(120deg,#fff,#8fc2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* login */
+#login{margin:auto;width:min(400px,92vw);padding:34px 26px 28px;text-align:center}
+#login .lg{width:220px;max-width:68%;border-radius:22px;margin-bottom:18px;box-shadow:0 0 80px rgba(70,140,255,.28)}
+#login p{color:var(--mu);margin:0 0 18px}
+#login input{text-align:center;font-size:19px;letter-spacing:4px;margin-bottom:12px;background:var(--p);border-radius:999px}
+#lerr{color:#ff8a9d;min-height:22px;font-size:14px}
+/* app */
+#app{display:none;flex:1;min-height:0;flex-direction:column;width:min(860px,100%);margin:auto}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+header .sp{flex:1}
+.vipb{font-size:11px;letter-spacing:.8px;padding:3px 10px;border-radius:99px;background:linear-gradient(135deg,#d9e8ff,#8fc2ff);color:#001126;font-weight:700;display:none}
+.ib{width:42px;height:42px;border-radius:50%;background:transparent;border:0;display:grid;place-items:center;color:var(--tx)}
+.ib:hover{background:var(--p3)}
+#av{background:var(--p3);border:1px solid var(--line2);font-weight:700;font-size:15px}
+#msgs{flex:1;overflow-y:auto;padding:8px 16px 18px;display:flex;flex-direction:column;gap:20px;scrollbar-width:thin;scrollbar-color:#2a2d33 transparent}
+.m{max-width:100%;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.m.u{align-self:flex-end;max-width:84%;background:var(--p3);padding:10px 16px;border-radius:22px;border-bottom-right-radius:8px}
+.m.a{align-self:flex-start;padding:2px 2px}
+.m img{max-width:min(100%,420px);border-radius:16px;display:block;margin-top:10px;border:1px solid var(--line)}
+.m code{background:var(--p2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:13.5px}
+.m pre{background:var(--p);border:1px solid var(--line);padding:12px;border-radius:12px;overflow-x:auto;margin:8px 0;font-size:13.5px}
+.tools{margin-top:8px}.tools button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--mu);display:inline-flex;align-items:center;gap:6px}
+.tools button:hover{color:var(--tx);border-color:var(--line2)}.tools svg{width:14px;height:14px}
+.empty{margin:auto;text-align:center;padding:20px;width:100%}
+.empty img{width:92px;height:92px;border-radius:26px;box-shadow:0 0 70px rgba(70,140,255,.35);margin-bottom:18px}
+.empty h2{font-size:30px;font-weight:700;letter-spacing:-.5px;margin:0 0 6px}
+.empty p{color:var(--mu);margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin:0 auto}
+.chips button{background:var(--p2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;color:#cfd3da}
+.chips button:hover{background:var(--p3);border-color:var(--line2)}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;background:var(--ac2);border-radius:50%;animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-5px);opacity:.35}}
+/* composer */
+#comp{padding:8px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#prev{display:none;position:relative;width:84px;margin:0 0 8px 8px}
+#prev img{width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid var(--line2)}
+#prev button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+#prev button svg{width:13px;height:13px;stroke-width:2.6}
+.bar{display:flex;gap:2px;align-items:flex-end;background:var(--p2);border:1px solid var(--line2);border-radius:28px;padding:6px;box-shadow:0 8px 40px rgba(0,0,0,.6)}
+.bar:focus-within{border-color:#454a54}
+.bar textarea{border:0;background:transparent;resize:none;max-height:130px;padding:10px 8px;border-radius:0}
+.bar .ib{width:40px;height:40px;flex:none;color:#b4b8c0}
+.bar .ib.on{background:#fff;color:#000}
+.bar .ib.assist{color:var(--ac2)}
+#send{background:#fff;color:#000}#send:hover{background:#e4e6ea}
+.act{display:flex;gap:6px;margin-top:6px;white-space:normal}
+.spk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#9aa0aa;background:transparent;border:1px solid transparent}
+.spk:hover{background:var(--p2);color:#fff}.spk.on{background:#fff;color:#000}
+.spk svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.act button.spk.up.on,.act button.spk.dn.on{background:var(--p3);color:var(--ac2);border-color:var(--line2)}
+.act button.spk.dn.on{color:#ff9aa8}
+.fcard{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;background:var(--p);border:1px solid var(--line);border-radius:14px;white-space:normal}
+.fcard .fi{flex:1;min-width:0}.fcard .fn{font-weight:600;font-size:14px;word-break:break-all}.fcard .fs{color:var(--mu);font-size:12px}
+.fcard button{padding:8px 14px;border-radius:999px;background:#fff;color:#000;font-weight:600;font-size:13px;flex:none}
+.fcard.zip{border-color:#35508a;background:#0a1020}
+.m pre .fh{display:block;color:var(--ac2);font-size:12px;margin-bottom:6px;font-weight:600;-webkit-user-select:none;user-select:none}
+.m.a .txt pre{-webkit-user-select:text;user-select:text}
+.pr{display:flex;align-items:center;gap:8px}.pr small{color:var(--mu);font-size:12px;white-space:nowrap}.pr input[type=range]{flex:1;padding:0;height:28px;accent-color:#fff;background:transparent;border:0}
+.pv{color:#fff;font-weight:600;margin-left:6px}
+.hint{text-align:center;color:#555a64;font-size:11.5px;margin-top:8px}
+
+/* history drawer */
+#drawer{position:fixed;inset:0;z-index:8;pointer-events:none}
+#drawer .dbk{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);opacity:0;transition:opacity .25s}
+#drawer aside{position:absolute;top:0;left:0;bottom:0;width:min(340px,88vw);background:linear-gradient(180deg,#0d0f13,#07080a);border-right:1px solid var(--line2);transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));box-shadow:20px 0 60px rgba(0,0,0,.6)}
+#drawer.open{pointer-events:auto}#drawer.open .dbk{opacity:1}#drawer.open aside{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.dh b{font-size:19px;letter-spacing:.2px}
+.newc{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px}
+.newc svg{width:18px;height:18px;stroke-width:2.4}
+.dnote{font-size:12px;color:var(--mu);background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:12px 0 8px;line-height:1.5}
+.dnote.vip{color:#001126;background:linear-gradient(135deg,#d9e8ff,#8fc2ff);border-color:transparent;font-weight:600}
+#hlist{flex:1;overflow-y:auto;margin:4px -6px;padding:0 6px;scrollbar-width:thin;scrollbar-color:#2a2d33 transparent}
+.hi{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;cursor:pointer;border:1px solid transparent;transition:.15s}
+.hi:hover{background:var(--p2);border-color:var(--line)}.hi.cur{background:var(--p3);border-color:var(--line2)}
+.hi .tt{flex:1;min-width:0}.hi .tt b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi .tt span{font-size:11.5px;color:var(--mu)}
+.hi button{width:32px;height:32px;border-radius:50%;background:transparent;color:var(--mu);display:grid;place-items:center;flex:none}
+.hi button:hover{background:#3a1c25;color:#ff8a9d}.hi button svg{width:16px;height:16px}
+.hempty{text-align:center;color:var(--mu);padding:40px 12px;font-size:14px}
+.hclr{width:100%;margin-top:8px;font-size:13px;padding:9px}
+.ph{display:inline-block;font-size:12.5px;color:var(--mu);background:var(--p2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-top:6px}
+.ib.live{background:var(--ac)!important;color:#001126!important;animation:live 2.2s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(90,168,255,.55)}70%{box-shadow:0 0 0 12px rgba(90,168,255,0)}100%{box-shadow:0 0 0 0 rgba(90,168,255,0)}}
+#sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:12;align-items:center;justify-content:center;padding:18px}
+#sheet .sb{background:var(--p);border:1px solid var(--line2);border-radius:26px;width:min(420px,100%);padding:22px;animation:in .25s ease}
+#sheet h3{margin:0 0 8px;font-size:18px}#sh_b{color:#cfd3da;font-size:14px;line-height:1.6;margin-bottom:16px}
+#sh_b ul{margin:8px 0 0;padding-left:18px}#sh_b code{background:var(--p2);border:1px solid var(--line);padding:1px 7px;border-radius:7px;color:var(--ac2)}
+#sh_btn{gap:8px;flex-wrap:wrap}#sh_btn .btn{flex:1;min-width:120px}.btn.danger{background:#ff4d6d;color:#fff}
+.astat{display:flex;align-items:center;gap:8px}
+/* modal */
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:9;align-items:flex-end;justify-content:center}
+#modal .box{background:var(--p);border:1px solid var(--line2);border-radius:26px 26px 0 0;width:min(520px,100%);max-height:90vh;overflow-y:auto;padding:22px}
+#modal label{display:block;color:var(--mu);font-size:13px;margin:14px 0 6px}
+.sec{border-top:1px solid var(--line);margin-top:20px;padding-top:6px}
+.sec h3{margin:12px 0 0;display:flex;align-items:center;gap:8px;font-size:16px}
+.row{display:flex;gap:8px}
+.dd{background:var(--p2);border:1px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden}
+.ddh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;color:var(--tx);font-size:14px;padding:12px 14px;cursor:pointer;text-align:left}
+.ddh span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddar{transition:transform .2s;flex:none}.dd.open .ddar{transform:rotate(180deg)}
+.ddl{display:none;max-height:240px;overflow-y:auto;border-top:1px solid var(--line);padding:4px 0}
+.dd.open .ddl{display:block}
+.ddi{display:flex;align-items:center;gap:12px;margin:0;padding:11px 14px;color:var(--tx);font-size:14px;cursor:pointer}
+.ddi input{flex:none;width:18px;height:18px;margin:0}
+.mem{font-size:13px;color:var(--mu);background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:700px){#modal{align-items:center}#modal .box{border-radius:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- app update screen ---- */
+#upd{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(4,4,12,.84);backdrop-filter:blur(14px)}
+#upd.on{display:flex;animation:updIn .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes updIn{from{opacity:0;transform:scale(.97)}}
+#upd .uc{width:min(390px,100%);text-align:center;padding:26px 22px 20px;border-radius:26px;background:linear-gradient(160deg,#16213b,#0d1220);border:1px solid #2a3b66;box-shadow:0 30px 80px -20px #000,0 0 0 1px rgba(90,168,255,.08) inset}
+#upd .uico{position:relative;width:72px;height:72px;margin:0 auto}
+#upd img{width:72px;height:72px;border-radius:21px;box-shadow:0 14px 36px -8px rgba(90,168,255,.8)}
+#upd .ubadge{position:absolute;right:-12px;top:-8px;background:linear-gradient(135deg,#ff7a7a,#ff3b5c);color:#fff;font-size:10px;font-weight:800;letter-spacing:.8px;padding:2px 7px;border-radius:99px;box-shadow:0 4px 12px -2px rgba(255,59,92,.7)}
+#upd h2{margin:16px 0 0;font-size:22px;color:#f1f6ff;line-height:1.3}
+#upd .uen{color:#7fb6ff;font-size:12.5px;letter-spacing:.6px;margin:2px 0 6px;text-transform:uppercase}
+#upd .uv{color:#9db3d6;font-size:13.5px;margin-bottom:12px}
+#upd .unl{text-align:left;color:#8fa6cc;font-size:12px;margin:0 2px 6px;letter-spacing:.3px}
+#upd .un{text-align:left;color:#dbe6fb;font-size:14.5px;line-height:1.6;margin:0 0 16px;white-space:pre-line;max-height:170px;overflow:auto;background:#0a0f1c;border:1px solid #243558;border-radius:14px;padding:12px 14px;-webkit-user-select:text;user-select:text}
+#upd .ulink{font-size:12.5px;color:#9db3d6;word-break:break-all;background:#0a0f1c;border:1px dashed #35508a;border-radius:12px;padding:9px 11px;margin:-6px 0 14px;-webkit-user-select:text;user-select:text}
+#upd button{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(135deg,#3b82f6,#6a5cff);box-shadow:0 10px 26px -8px rgba(80,120,255,.85);cursor:pointer}
+#upd button:disabled{opacity:.7}
+#upd #updLater{margin-top:8px;background:none;box-shadow:none;color:#8fa6cc;font-weight:500;font-size:14px;padding:8px}
+#upd .ub{height:7px;border-radius:9px;background:#0a0f1c;margin:0 0 14px;overflow:hidden;display:none}
+#upd .ub i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#8fd0ff);transition:width .3s}
+
+/* ---- VIP / ADMIN badges ---- */
+.vipb.pub{display:none;background:linear-gradient(135deg,#34d399,#16a34a 60%,#0f7a36);color:#fff;box-shadow:0 0 0 1px rgba(80,220,140,.5),0 6px 16px -4px rgba(30,200,100,.65);margin-left:4px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+#av.pub{border-color:#2fd47a;box-shadow:0 0 0 2px rgba(50,210,120,.3),0 0 18px -2px rgba(40,200,110,.6);color:#c8ffe0}
+.dnote.pubn{color:#eafff3;background:linear-gradient(135deg,#34d399,#16a34a);border-color:transparent;font-weight:600}
+.vipb.adm{display:none;background:linear-gradient(135deg,#ff6b6b,#d4002a 60%,#8e0019);color:#fff;box-shadow:0 0 0 1px rgba(255,120,120,.5),0 6px 16px -4px rgba(255,40,70,.75);margin-left:4px;align-items:center;gap:4px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.vipb.adm svg{width:12px;height:12px;stroke:#fff;stroke-width:2.2}
+#av.adm{border-color:#ff4d6a;box-shadow:0 0 0 2px rgba(255,60,90,.35),0 0 18px -2px rgba(255,40,70,.7);color:#ffd9de}
+.admbox{margin-top:16px;padding:14px;border-radius:18px;border:1px solid #5a1f2b;background:linear-gradient(160deg,rgba(255,60,90,.10),rgba(120,0,20,.10))}
+.admbox h4{margin:0 0 4px;display:flex;align-items:center;gap:8px;font-size:15px;color:#ff8da0}
+.admbox h4 svg{width:18px;height:18px;stroke:#ff6b81}
+.admbox p{margin:0 0 10px;color:var(--mu);font-size:12.5px}
+.admbox input{background:#190c10;border-color:#5a1f2b}
+.btn.red{background:linear-gradient(135deg,#ff6b6b,#d4002a);color:#fff;box-shadow:0 8px 22px -8px rgba(255,40,70,.8)}
+.admbox .btn.ghost{background:transparent;border:1px solid #5a1f2b;color:#ff9aab}
+</style></head><body>
+
+<div id="login">
+  <img class="lg" src="/logo.jpg" alt="MHX AI">
+  <p id="lsub">Enter your ID code and access key</p>
+  <input id="lid" inputmode="numeric" maxlength="6" placeholder="ID code">
+  <input id="lkey" placeholder="Access key" autocomplete="off" style="letter-spacing:2px">
+  <div id="lerr"></div>
+  <button class="btn" id="lbtn" style="width:100%">Confirm</button>
+  <button class="btn ghost" id="getkey" style="width:100%;margin-top:10px">Get Key</button>
+</div>
+
+<div id="app">
+  <header>
+    <button class="ib" id="hbtn" title="Chats &amp; history"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <img src="/icon.png" alt="" style="width:30px;height:30px;border-radius:9px"><div class="logo"><b>MHX AI</b></div><span class="vipb" id="vipb">VIP</span><span class="vipb pub" id="pubb">FREE PUBLIC ACCESS</span><span class="vipb adm" id="admb"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>ADMIN</span>
+    <div class="sp"></div>
+    <button class="ib" id="vtog" title="Voice replies"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="vwave" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button>
+    <button class="ib" id="av" title="Profile">?</button>
+  </header>
+  <div id="msgs"></div>
+  <div id="comp">
+    <div id="prev"><img id="pimg"><button id="prm"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="bar">
+      <button class="ib" id="bimg" title="Add image"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 16"/></svg></button>
+      <button class="ib" id="bcam" title="Camera"><svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 016.5 6h1.2l1-1.5h6.6l1 1.5h1.2A2.5 2.5 0 0120 8.5v8A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5z"/><circle cx="12" cy="12.5" r="3.3"/></svg></button>
+      <button class="ib assist" id="bshare" title="Floating assistant — a bubble over every app"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></button>
+      <textarea id="inp" rows="1" placeholder="Ask MHX AI anything…"></textarea>
+      <button class="ib" id="send" title="Send"><svg viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+    </div>
+    <div class="hint">MHX AI can make mistakes. Check important info.</div>
+  </div>
+  <input type="file" id="fimg" accept="image/*" hidden>
+  <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
+</div>
+
+<div id="toast"></div>
+
+<div id="drawer"><div class="dbk" onclick="closeHist()"></div><aside>
+  <div class="dh"><b>Chats</b><button class="ib" onclick="closeHist()" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <button class="btn newc" id="newc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> New chat</button>
+  <div class="dnote" id="dnote"></div>
+  <div id="hlist"></div>
+  <button class="btn ghost hclr" id="hclr">Delete all history</button>
+</aside></div>
+
+<div id="sheet"><div class="sb"><h3 id="sh_t"></h3><div id="sh_b"></div><div class="row" id="sh_btn"></div></div></div>
+
+<div id="modal"><div class="box">
+  <div class="row" style="align-items:center"><h2 style="margin:0;flex:1;font-size:20px">Profile</h2><button class="ib" onclick="closeM()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label>Your name</label><input id="pname" maxlength="40">
+  <label>Voice / ভয়েস</label>
+  <div class="seg"><button id="gm">👨 Male</button><button id="gf">👩 Female</button></div>
+  <div id="rowpitch" style="display:none">
+    <label>👨 ছেলের কণ্ঠ <span class="pv" id="pvm"></span></label>
+    <div class="pr"><small>মোটা</small><input type="range" id="pm" min="70" max="140" step="1"><small>চিকন</small></div>
+    <label>👩 মেয়ের কণ্ঠ <span class="pv" id="pvf"></span></label>
+    <div class="pr"><small>মোটা</small><input type="range" id="pf" min="70" max="140" step="1"><small>চিকন</small></div>
+  </div>
+  <button class="btn ghost" id="vtest" style="width:100%;margin-top:8px">▶ Preview voice / শুনে দেখুন</button>
+  <div style="color:var(--mu);font-size:12px;margin-top:6px">Save চাপার পর থেকে সব উত্তর এই ভয়েসে শোনাবে।</div>
+  <div class="sw"><span>Speak replies aloud</span><div class="tg" id="tvoice"></div></div>
+  <div id="rowlang" style="display:none"><label>Assistant language</label><div class="seg"><button id="lbn">বাংলা</button><button id="len">English</button></div></div>
+  <div class="mem astat" id="astat" style="margin-top:14px"></div>
+  <button class="btn" style="width:100%;margin-top:16px" id="psave">Save</button>
+  <div class="sec">
+    <h3>VIP</h3>
+    <div id="vstat" style="color:var(--mu);font-size:14px;margin:6px 0"></div>
+    <div class="row"><input id="vkey" placeholder="Enter VIP key"><button class="btn gold" id="vact">Activate</button></div>
+    <button class="btn ghost" id="vshort" style="width:100%;margin-top:10px;display:none">Get Key</button>
+    <div id="vbox" style="display:none">
+      <label>Preset instructions (select, then press Save)</label>
+      <div class="dd" id="pdd"><button type="button" class="ddh" id="pddh"><span id="pddt">Select instruction</span><span class="ddar">▾</span></button><div class="ddl" id="ppre">Loading…</div></div>
+      <label>Custom instructions (the AI always follows these)</label>
+      <textarea id="pins" rows="3" placeholder="e.g. Call me Boss and always keep answers short"></textarea>
+      <div class="mem" id="pmem"></div>
+      <button class="btn ghost" id="mclr" style="margin-top:8px;padding:6px 14px;font-size:13px">Clear memory</button>
+    </div>
+  </div>
+  <div class="admbox" id="admbox" style="display:none">
+    <h4><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin Access</h4>
+    <p>✓ আপনাকে অ্যাডমিন বানানো হয়েছে।</p>
+    <div class="row"><button class="btn red" id="aopen" style="flex:1">Admin Panel খুলুন</button></div>
+  </div>
+  <button class="btn ghost" style="width:100%;margin-top:20px" id="logout">Log out</button>
+</div></div>
+
+<div id="upd"><div class="uc">
+  <div class="uico"><img src="/icon.png" alt=""><span class="ubadge">NEW</span></div>
+  <h2>নতুন আপডেট অ্যাভেলেবেল</h2><div class="uen">New Update Available</div><div class="uv" id="updV"></div>
+  <div class="unl" id="updNL">এই আপডেটে কী নতুন</div>
+  <div class="un" id="updN">নতুন ভার্সন এসেছে। অনুগ্রহ করে এখনই আপডেট নিন।</div>
+  <div class="ulink" id="updLink" style="display:none"></div>
+  <div class="ub" id="updB"><i></i></div>
+  <button id="updGo">আপডেট নাও</button><button id="updLater">পরে</button></div></div>
+<script>
+const $=s=>document.querySelector(s);
+let T=localStorage.mhxT||'',U=null,H=[],IMG=null,CID=null,busy=false,SPK=-1;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify(b||{})});let j={};try{j=await r.json()}catch(e){}
+  if(r.status==401&&T){logout(true)}if(!r.ok)throw j.error||'Server error';return j}
+
+/* ---------- login ---------- */
+function bcid(){let c=localStorage.mhxCid;if(!c){c=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.mhxCid=c}return 'b:'+c}
+fetch('/api/shared/public').then(r=>r.json()).then(j=>{if(j.id&&!$('#lid').value){$('#lid').value=j.id;$('#lkey').value=j.key}}).catch(()=>{});
+$('#lbtn').onclick=async()=>{$('#lerr').textContent='';
+  try{const r=await api('login',{id:$('#lid').value,key:$('#lkey').value,device:devId()||bcid()});T=r.token;localStorage.mhxT=T;enter(r)}
+  catch(e){$('#lerr').textContent=e}};
+$('#getkey').onclick=()=>{location.href='/shortener'};
+['#lid','#lkey'].forEach(s=>$(s).addEventListener('keydown',e=>e.key=='Enter'&&$('#lbtn').click()));
+function enter(r){U=r.user;$('#login').style.display='none';$('#app').style.display='flex';
+  GENDER=U.voice=='male'?'male':'female';DG=GENDER;
+  PM=U.pitch_m||(NATIVE_FULL?Math.round(MHXAndroid.getPitchM()*100):100);PF=U.pitch_f||(NATIVE_FULL?Math.round(MHXAndroid.getPitchF()*100):100);DPM=PM;DPF=PF;
+  if(AND){MHXAndroid.setGender(GENDER=='male'?'m':'f');if(NATIVE_FULL)MHXAndroid.setPitches(PM/100,PF/100)}refreshU();syncVoiceUI();syncAssist();render()}
+function devId(){try{return(window.MHXAndroid&&typeof MHXAndroid.getDeviceId=='function')?String(MHXAndroid.getDeviceId()||''):''}catch(e){return''}}
+async function logout(silent){const old=T;T='';localStorage.removeItem('mhxT');
+  if(!silent){try{await fetch('/api/device/forget',{method:'POST',headers:{'Content-Type':'application/json','X-Token':old},body:JSON.stringify({device:devId()})})}catch(e){}location.reload()}else setTimeout(()=>location.reload(),600)}
+$('#logout').onclick=()=>logout();
+(async()=>{let ok=false;
+  if(T){try{enter(await api('me'));ok=true}catch(e){}}
+  if(!ok){const d=devId();if(d){try{const r=await api('device/login',{device:d});T=r.token;localStorage.mhxT=T;enter(r)}catch(e){}}}})();   /* same phone: reinstall -> logged in automatically */
+
+function refreshU(){const n=U.name||'User';$('#av').textContent=n[0].toUpperCase();$('#vipb').style.display=(U.vip&&!U.shared)?'inline-block':'none';$('#admb').style.display=(U.admin&&!U.shared)?'inline-flex':'none';$('#pubb').style.display=U.shared?'inline-block':'none';$('#av').classList.toggle('adm',!!U.admin&&!U.shared);$('#av').classList.toggle('pub',!!U.shared)}
+
+/* ---------- chat ---------- */
+function md(t){return esc(t).replace(/```([^\n`]*)\n?([\s\S]*?)```/g,(a,inf,b)=>{const f=fnameOf(inf);return '<pre>'+(f?'<span class="fh">📄 '+f+'</span>':'')+b+'</pre>'}).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')}
+function render(){const el=$('#msgs');
+  if(!H.length){el.innerHTML=`<div class="empty"><img src="/icon.png" alt=""><h2>${U.name?'Hello, '+esc(U.name):'How can I help?'}</h2><p>Ask anything, send a photo, or open the camera.</p><div class="chips"><button onclick="chip('Explain quantum computing in simple words')">Explain something</button><button onclick="chip('Help me write a professional email')">Write an email</button><button onclick="chip('Give me 5 startup ideas')">Brainstorm ideas</button><button onclick="chip('Teach me a new skill in 10 minutes')">Learn quickly</button></div></div>`;return}
+  if(el.querySelector('.empty'))el.innerHTML='';
+  const near=el.scrollHeight-el.scrollTop-el.clientHeight<140||H.length<=2;
+  while(el.children.length>H.length)el.lastChild.remove();
+  H.forEach((m,i)=>{let d=el.children[i];
+    if(!d){d=document.createElement('div');d.className='m '+(m.role=='user'?'u':'a');el.appendChild(d)}
+    const t=m.vis!==undefined?m.vis:(m.text||'');
+    const h=(m.typing?'<span class=dots><span></span><span></span><span></span></span>':'<span class="txt">'+md(t)+'</span>')+(m.imgs||[]).map(x=>`<img src="${x}">`).join('')+(m.photo&&!(m.imgs||[]).length?'<div class="ph">📷 Photo</div>':'')+((m.role!='user'&&!m.typing&&m.vis===undefined&&m.text)?actBar(i,m):'');
+    if(d._h!==h){d.innerHTML=h;d._h=h}});
+  if(near)el.scrollTop=el.scrollHeight}
+/* smooth, even typing: text is revealed a few characters per frame (no re-render of old messages, no flicker) */
+function drain(m){if(m._p)return m._p;m._p=new Promise(res=>{const step=()=>{const tgt=m.text||'',v=(m.vis||'').length;
+  if(v<tgt.length){let n=Math.max(1,Math.ceil((tgt.length-v)/18));const c=tgt.charCodeAt(v+n-1);if(c>=0xD800&&c<=0xDBFF)n++;m.vis=tgt.slice(0,v+n);render();requestAnimationFrame(step)}
+  else if(m.fin){m.vis=undefined;m._p=null;render();res()}else requestAnimationFrame(step)};requestAnimationFrame(step)});return m._p}
+function chip(t){$('#inp').value=t;send()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
+let spokeNative=false;
+async function send(redo){if(busy)return;let t='';if(redo!==true){t=$('#inp').value.trim();if(!t&&!IMG)return}busy=true;stopSay();spokeNative=false;
+  if(redo!==true){const um={role:'user',text:t,imgs:IMG?[IMG]:[],img:IMG,photo:!!IMG};H.push(um)}
+  H.push({role:'model',typing:1});
+  if(redo!==true){$('#inp').value='';grow();clearImg()}render();
+  try{const msgs=H.filter(m=>!m.typing).map(m=>({role:m.role,text:m.text,img:m.img||(m.imgs&&m.imgs[0])||undefined}));
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify({messages:msgs,stream:true})});
+    if(r.status==401)logout(true);
+    if(!(r.headers.get('content-type')||'').includes('event-stream')){const j=await r.json();if(!r.ok)throw j.error||'Server error';H.pop();H.push({role:'model',text:j.text});if(j.remembered){U=(await api('me')).user}}
+    else{const m=H[H.length-1],rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='',rem=false,spoken=0,speaking=false;m.text='';m.vis='';m.fin=false;
+      const canStream=VOICE_ON&&NATIVE_STREAM;
+      const feedNew=()=>{if(!canStream)return;const fresh=m.text.slice(spoken),parts=splitSentences(fresh);
+        if(!parts.length)return;
+        if(!speaking){speaking=true;streamSpeaking=true;SPK=H.length-1;render();MHXAndroid.speakStreamStart()}   /* start FIRST, then feed -> the first sentences are never lost */
+        let used=0;for(const s of parts){const c=s.trim();if(c)MHXAndroid.speakStreamFeed(c);used+=s.length}spoken+=used};
+      while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+        while((i=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);if(ev.slice(0,6)!='data: ')continue;const j=JSON.parse(ev.slice(6));
+          if(j.error)throw j.error;if(j.t){txt+=j.t;m.typing=0;m.text=txt.replace(/\[\[[\s\S]*$/,'').trim();drain(m);feedNew()}if(j.remembered)rem=true}}
+      m.typing=0;m.text=txt.replace(/\[\[[\s\S]*$/,'').trim()||'…';m.fin=true;await drain(m);
+      if(canStream){const tail=m.text.slice(spoken).trim();if(tail)MHXAndroid.speakStreamFeed(tail);if(speaking)MHXAndroid.speakStreamEnd();else if(tail){MHXAndroid.speakStreamStart();MHXAndroid.speakStreamFeed(tail);MHXAndroid.speakStreamEnd();SPK=H.length-1;render()}spokeNative=true}
+      if(rem){U=(await api('me')).user}}}
+  catch(e){const lm=H[H.length-1];if(lm)lm.fin=true;H.pop();H.push({role:'model',text:'⚠ '+e})}
+  H.forEach(m=>{if(m.role=='user')delete m.img});busy=false;render();
+  {const l=H[H.length-1];if(l&&l.role!='user'&&l.text&&!l.text.startsWith('⚠')&&!spokeNative)autoSpeak(l.text)}
+  spokeNative=false;saveChat()}
+$('#send').onclick=()=>send();
+function regen(i){if(busy||i!==H.length-1)return;stopSay();H.splice(i,1);if(!H.length||H[H.length-1].role!='user'){render();return}send(true)}
+$('#inp').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&innerWidth>700){e.preventDefault();send()}});
+const grow=()=>{const t=$('#inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,130)+'px'};$('#inp').oninput=grow;
+
+/* ---------- chat history (the + button) ---------- */
+async function saveChat(){
+  if(U&&U.shared)return;
+  const ms=H.filter(m=>!m.typing&&m.text&&!m.text.startsWith('⚠')||m.photo).map(m=>({role:m.role,text:m.text||'',photo:!!(m.photo||(m.imgs&&m.imgs.length))}));
+  if(!ms.length)return;try{const r=await api('chats/save',{id:CID,messages:ms});if(r.id)CID=r.id}catch(e){}}
+function newChat(){stopSay();H=[];CID=null;clearImg();render();closeHist()}
+const ago=t=>{const s=Math.max(0,Date.now()/1000-t);return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+async function openHist(){$('#drawer').classList.add('open');$('#hlist').innerHTML='<div class="hempty">Loading…</div>';await loadHist()}
+function closeHist(){$('#drawer').classList.remove('open')}
+async function loadHist(){try{const r=await api('chats/list');const n=$('#dnote');
+  if(r.shared){n.className='dnote pubn';n.textContent='Free Public Access — chat history is not saved.'}
+  else if(r.vip){n.className='dnote vip';n.textContent='✨ VIP — your chat history is saved forever.'}
+  else{n.className='dnote';n.textContent='Chats are deleted automatically '+Math.round(r.ttl/60)+' minutes after the last message. Get VIP to keep your history forever.'}
+  $('#hlist').innerHTML=r.chats.length?r.chats.map(c=>`<div class="hi${c.id==CID?' cur':''}" data-id="${c.id}"><div class="tt"><b>${esc(c.title)}</b><span>${ago(c.updated)} · ${c.count} msg${c.expires?' · deletes in '+Math.max(1,Math.ceil((c.expires-Date.now()/1000)/60))+' min':''}</span></div><button data-del="${c.id}" title="Delete"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join(''):'<div class="hempty">No chats yet.<br>Your conversations will appear here.</div>';
+  $('#hclr').style.display=r.chats.length?'block':'none'}catch(e){$('#hlist').innerHTML='<div class="hempty">'+esc(String(e))+'</div>'}}
+async function openChat(id){try{const r=await api('chats/get',{id});stopSay();H=r.messages.map(m=>({role:m.role,text:m.text,imgs:[],photo:m.photo}));CID=id;clearImg();render();closeHist()}catch(e){toast(e);loadHist()}}
+$('#hbtn').onclick=openHist;$('#newc').onclick=newChat;
+$('#hlist').onclick=async e=>{const d=e.target.closest('[data-del]');
+  if(d){e.stopPropagation();try{await api('chats/delete',{id:d.dataset.del});if(d.dataset.del==CID){H=[];CID=null;render()}loadHist()}catch(x){toast(x)}return}
+  const i=e.target.closest('.hi');if(i)openChat(i.dataset.id)};
+$('#hclr').onclick=()=>sheet({title:'Delete all history?',body:'All your saved chats will be removed. This cannot be undone.',buttons:[['Delete all',async()=>{try{await api('chats/delete',{all:1});H=[];CID=null;render();loadHist()}catch(x){toast(x)}},'danger'],['Cancel']]});
+
+
+/* ---------- images / camera / screen ---------- */
+function shrink(src){return new Promise(res=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};i.src=src})}
+function setImg(d){IMG=d;$('#pimg').src=d;$('#prev').style.display='block'}
+function clearImg(){IMG=null;$('#prev').style.display='none';$('#fimg').value='';$('#fcam').value=''}
+$('#prm').onclick=clearImg;
+$('#bimg').onclick=()=>$('#fimg').click();$('#bcam').onclick=()=>$('#fcam').click();
+['#fimg','#fcam'].forEach(s=>$(s).onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>setImg(await shrink(r.result));r.readAsDataURL(f)});
+function sheet(o){const s=$('#sheet');$('#sh_t').textContent=o.title;$('#sh_b').innerHTML=o.body;const bx=$('#sh_btn');bx.innerHTML='';
+  (o.buttons||[['OK']]).forEach(([l,fn,cls])=>{const b=document.createElement('button');b.className='btn '+(cls||'ghost');b.textContent=l;b.onclick=()=>{s.style.display='none';fn&&fn()};bx.appendChild(b)});s.style.display='flex'}
+$('#sheet').onclick=e=>{if(e.target.id=='sheet')e.target.style.display='none'};
+const NEWAPP=()=>!!window.MHXAndroid&&typeof MHXAndroid.startAssist=='function';
+function syncAssist(){if(!NEWAPP())return;try{$('#bshare').classList.toggle('live',MHXAndroid.isScreenOn())}catch(e){}}
+setInterval(syncAssist,2500);document.addEventListener('visibilitychange',syncAssist);
+function appOnly(){if(!window.MHXAndroid){toast('This feature works in the MHX AI Android app');return false}
+  if(!NEWAPP()){toast('Please install the latest MHX AI app');return false}return true}
+$('#bshare').onclick=async()=>{if(!appOnly())return;
+  if(MHXAndroid.isScreenOn())return sheet({title:'✦ Floating assistant is ON',body:'The bubble floats over every app. Tap it and speak or type. Turn it off here or with ✕ in its panel.',buttons:[['Turn off',()=>{MHXAndroid.stopScreen();setTimeout(syncAssist,300)},'danger'],['Keep on']]});
+  let st=null;try{st=await api('assist/status')}catch(e){}
+  if(st&&!st.allowed)return sheet({title:'Free time is over for today',body:'Free users can use the floating assistant <b>1 hour per day</b>. It will be available again tomorrow.<br><br>✨ <b>VIP users</b> can use it without any limit — activate a VIP key in your profile.',buttons:[['OK']]});
+  sheet({title:'✦ Floating assistant',body:'A small round bubble will float over every app. Tap it, then speak or type, for example:<ul><li><code>ইউটিউবে গিয়ে মোটু পাতলু সার্চ করো</code></li><li><code>২ নম্বর ভিডিও চালু করো</code></li><li><code>ইনস্টাগ্রামে রিলস দেখো</code> / <code>স্ক্রল করো</code></li><li><code>হোয়াটসঅ্যাপে রাহিমকে লিখো আমি আসছি</code></li><li><code>ফোনের সাউন্ড বাড়াও</code></li><li><code>ফোন আনলক ১০২০</code> (PIN)</li></ul>'+(st&&!st.vip?'Free plan: 1 hour per day. VIP: unlimited.':'✨ VIP: unlimited use.'),buttons:[['Show bubble',()=>{MHXAndroid.startScreen();setTimeout(syncAssist,600)},'gold'],['Cancel']]})};
+
+
+/* ---------- voice: two voices only (male / female) + thickness ---------- */
+const AND=!!window.MHXAndroid&&typeof MHXAndroid.speak=='function';
+const NATIVE_FULL=AND&&typeof MHXAndroid.speakFull=='function';
+const NATIVE_STREAM=AND&&typeof MHXAndroid.speakStreamStart=='function'&&typeof MHXAndroid.speakStreamFeed=='function'&&typeof MHXAndroid.speakStreamEnd=='function';
+let streamSpeaking=false,streamDoneCb=null;
+window.onStreamSpeechDone=function(){streamSpeaking=false;const d=streamDoneCb;streamDoneCb=null;if(SPK>=0){SPK=-1;render()}d&&d()};
+function splitSentences(t){const m=t.match(/[\s\S]*?[.!?।؟？。](?:\s+|$)/g);return m||[]}
+let VOICE_ON=AND?MHXAndroid.getVoiceOn():localStorage.mhxV!='0',GENDER=localStorage.mhxG||'female',AUDIO=null,VQ=0;const TC={};
+let PM=100,PF=100,DG='female',DPM=100,DPF=100;   /* saved (PM/PF) and not-yet-saved (DG/DPM/DPF) voice: thickness in %, 70 = deep & thick … 140 = thin & sharp */
+function guessLang(t){return /[\u0980-\u09FF]/.test(t)?'bn-BD':/[\u0900-\u097F]/.test(t)?'hi-IN':/[\u0600-\u06FF]/.test(t)?'ar':/[\u3040-\u30FF]/.test(t)?'ja-JP':/[\uAC00-\uD7AF]/.test(t)?'ko-KR':/[\u4E00-\u9FFF]/.test(t)?'zh-CN':/[\u0400-\u04FF]/.test(t)?'ru-RU':'en-US'}
+const cleanSay=t=>(t||'').replace(/```[\s\S]*?```/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/[*_`#>~|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,6000);
+function stopSay(){VQ++;if(AUDIO){try{AUDIO.pause()}catch(e){}AUDIO=null}try{if(AND)MHXAndroid.stopSpeak()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel();if(SPK!==-1&&U){SPK=-1;try{render()}catch(e){}}}
+function chunkText(t){const ss=t.split(/(?<=[.!?।؟？。])\s+/),out=[];let cur='';for(const s of ss){const lim=out.length?300:110;if((cur+' '+s).length>lim&&cur){out.push(cur);cur=s}else cur=cur?cur+' '+s:s}if(cur)out.push(cur);return out.slice(0,16)}
+async function fetchTTS(t,g){g=g||GENDER;const k=g+'|'+t;if(TC[k])return TC[k];const j=await api('tts',{text:t,voice:g});TC[k]='data:'+(j.mime||'audio/wav')+';base64,'+j.audio;return TC[k]}
+function playB64(b,my){return new Promise(res=>{if(my!=VQ)return res();const a=new Audio(b);AUDIO=a;a.onended=a.onerror=()=>res();a.play().catch(()=>res())})}
+function deviceSay(t){if(AND){MHXAndroid.preview(t.slice(0,900));return}
+  if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,900));u.lang=guessLang(t);u.rate=.96;u.pitch=GENDER=='male'?.8:1.08;
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith(u.lang.slice(0,2)));const pick=vs.find(v=>/female/i.test(v.name)==(GENDER=='female')&&/(fe)?male/i.test(v.name))||vs[0];if(pick)u.voice=pick;speechSynthesis.speak(u)}
+/* reads the WHOLE text; resolves when the voice has finished (or was stopped). o.g / o.p = preview with another voice / thickness */
+function say(t,o){o=o||{};t=cleanSay(t);if(!t)return Promise.resolve();stopSay();const my=VQ;
+  if(NATIVE_FULL){if(o.g)MHXAndroid.previewVoice(t,o.g=='male'?'m':'f',(o.p||100)/100);else MHXAndroid.speakFull(t);
+    return new Promise(res=>{setTimeout(function w(){let on=false;try{on=MHXAndroid.isSpeaking()}catch(e){}if(my!=VQ||!on)return res();setTimeout(w,350)},900)})}
+  return(async()=>{const parts=chunkText(t);let next=fetchTTS(parts[0],o.g).catch(e=>{if(!say.w){say.w=1;toast('Voice server: '+e+' — using phone voice')}return null});
+    for(let i=0;i<parts.length;i++){const a=await next;if(my!=VQ)return;if(i+1<parts.length)next=fetchTTS(parts[i+1],o.g).catch(()=>null);
+      if(!a){if(i==0)deviceSay(t);return}await playB64(a,my)}})()}
+function autoSpeak(t){if(!(VOICE_ON&&t))return;const i=H.length-1,pr=say(t);SPK=i;render();pr.then(()=>{if(SPK===i){SPK=-1;render()}})}
+/* 🔊 button under every AI reply: reads the whole reply, tap again to stop */
+const SPK_ON='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',SPK_OFF='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>';
+function spkBtn(i){return actBar(i,H[i])}
+const IC={copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 017.5 4H15"/></svg>',
+ up:'<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.7 0 2.7 1.2 2.4 3L13 10h5.2a2 2 0 012 2.4l-1.2 6A2 2 0 0117 20H7"/></svg>',
+ dn:'<svg viewBox="0 0 24 24"><path d="M17 13V4h3v9zM17 13l-4 7c-1.7 0-2.7-1.2-2.4-3L11 14H5.8a2 2 0 01-2-2.4l1.2-6A2 2 0 017 4h10"/></svg>',
+ re:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>'};
+function isErr(m){return /^⚠/.test(m.text||'')}
+function actBar(i,m){if(!m||!m.text)return '';const last=i===H.length-1,err=isErr(m);let b='';
+  if(!err){b+='<button class="spk" data-act="copy" data-i="'+i+'" title="Copy">'+IC.copy+'</button>';
+    b+='<button class="spk'+(SPK===i?' on':'')+'" data-spk="'+i+'" title="'+(SPK===i?'Stop':'Listen')+'">'+(SPK===i?SPK_ON:SPK_OFF)+'</button>';
+    b+='<button class="spk up'+(m.fb=='up'?' on':'')+'" data-act="up" data-i="'+i+'" title="Good reply">'+IC.up+'</button>';
+    b+='<button class="spk dn'+(m.fb=='down'?' on':'')+'" data-act="down" data-i="'+i+'" title="Bad reply">'+IC.dn+'</button>';}
+  if(last)b+='<button class="spk" data-act="regen" data-i="'+i+'" title="Regenerate">'+IC.re+'</button>';
+  return '<div class="act">'+b+'</div>'+(err?'':fileCards(i,m))}
+/* ---- copy (whole reply) ---- */
+function copyText(t){try{if(window.MHXAndroid&&typeof MHXAndroid.copyText=='function'){MHXAndroid.copyText(t);return true}}catch(e){}
+  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t);return true}}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.appendChild(a);a.focus();a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+/* ---- VIP files: ```lang:filename blocks -> download / zip ---- */
+function fnameOf(inf){inf=(inf||'').trim();const m=inf.match(/^\w*[:\s]\s*(?:file:\s*)?([\w.\-\/]+\.[A-Za-z0-9]{1,8}|[\w.\-\/]*(?:Dockerfile|Makefile))$/);return m?m[1].replace(/^\/+/,''):''}
+function extractFiles(t){const out=[],re=/```([^\n`]*)\n([\s\S]*?)```/g;let m;while((m=re.exec(t))){const n=fnameOf(m[1]);if(n)out.push({name:n,text:m[2].replace(/\n$/,'')})}return out}
+function wantsZip(i,fl){if(fl.length>1)return true;for(let k=i-1;k>=0;k--){if(H[k].role=='user'){return /\bzip\b|জিপ|project|প্রজেক্ট|\bapk\b|এপিকে|এপিকে/i.test(H[k].text||'')}}return false}
+const fmt=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
+function fileCards(i,m){if(!(U&&U.vip&&!U.shared)||m.vis!==undefined)return '';const fl=extractFiles(m.text);if(!fl.length)return '';
+  const zip=wantsZip(i,fl);let h='';
+  if(zip)h+='<div class="fcard zip"><div class="fi"><div class="fn">📦 '+zipName(i)+'</div><div class="fs">'+fl.length+' file'+(fl.length>1?'s':'')+' • ZIP</div></div><button data-act="zip" data-i="'+i+'">'+IC.dl+' ZIP</button></div>';
+  if(!zip||fl.length<=8)h+=fl.map((f,k)=>'<div class="fcard"><div class="fi"><div class="fn">📄 '+esc(f.name)+'</div><div class="fs">'+fmt(new Blob([f.text]).size)+'</div></div><button data-act="file" data-i="'+i+'" data-k="'+k+'">'+IC.dl+'</button></div>').join('');
+  return h}
+function zipName(i){const fl=extractFiles(H[i].text),d=fl[0]&&fl[0].name.includes('/')?fl[0].name.split('/')[0]:'';return (d||'mhx-project')+'.zip'}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>24&255];
+  for(const f of files){const nm=enc.encode(f.name),d=enc.encode(f.text),c=CRC(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),0,0]);
+    parts.push(lh,nm,d);
+    cd.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),nm);
+    off+=lh.length+nm.length+d.length}
+  const cs=cd.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+  return new Blob([...parts,...cd,end],{type:'application/zip'})}
+function saveBlob(blob,name){
+  if(window.MHXAndroid&&typeof MHXAndroid.saveFile=='function'){const r=new FileReader();r.onload=()=>{try{MHXAndroid.saveFile(name,String(r.result).split(',')[1],blob.type||'application/octet-stream');toast('✅ Saved to Downloads: '+name)}catch(e){toast('⚠ Could not save the file')}};r.readAsDataURL(blob);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('✅ '+name)}
+/* ---- like / dislike ---- */
+function sendFb(i,v){try{const m=H[i];api('feedback',{v:v,reply:(m.text||'').slice(0,600)}).catch(()=>{})}catch(e){}}
+$('#msgs').addEventListener('click',e=>{const ab=e.target.closest('[data-act]');if(ab){const i=+ab.dataset.i,m=H[i],a=ab.dataset.act;if(!m)return;
+  if(a=='copy'){toast(copyText(m.text)?'✅ Copied':'⚠ Copy failed')}
+  else if(a=='up'||a=='down'){m.fb=(m.fb==a)?null:a;if(m.fb)sendFb(i,m.fb);render()}
+  else if(a=='regen'){regen(i)}
+  else if(a=='file'){const f=extractFiles(m.text)[+ab.dataset.k];if(f)saveBlob(new Blob([f.text],{type:'text/plain'}),f.name.split('/').pop())}
+  else if(a=='zip'){const fl=extractFiles(m.text);if(fl.length)saveBlob(makeZip(fl),zipName(i))}
+  return}
+  const b=e.target.closest('[data-spk]');if(!b)return;const i=+b.dataset.spk;
+  if(SPK===i){stopSay();return}
+  const m=H[i];if(!m||!m.text)return;const pr=say(m.text);SPK=i;render();pr.then(()=>{if(SPK===i){SPK=-1;render()}})});
+function setVoiceOn(v){VOICE_ON=v;localStorage.mhxV=v?'1':'0';if(AND)MHXAndroid.setVoiceOn(v);if(!v)stopSay();syncVoiceUI()}
+const pvTxt=v=>v<94?'মোটা':v>106?'চিকন':'স্বাভাবিক';
+function syncVoiceUI(){$('#gm').classList.toggle('on',DG=='male');$('#gf').classList.toggle('on',DG=='female');$('#tvoice').classList.toggle('on',VOICE_ON);
+  $('#pm').value=DPM;$('#pf').value=DPF;$('#pvm').textContent=pvTxt(DPM);$('#pvf').textContent=pvTxt(DPF);
+  $('#vwave').style.display=VOICE_ON?'':'none';$('#vtog').style.opacity=VOICE_ON?1:.55}
+const SAMPLE='Hello, I am MHX AI. হ্যালো, আমি এমএইচএক্স এআই। How do you like my voice?';
+function previewDraft(){say(SAMPLE,{g:DG,p:DG=='male'?DPM:DPF})}
+$('#vtog').onclick=()=>{setVoiceOn(!VOICE_ON);toast(VOICE_ON?'Voice replies on':'Voice replies off')};
+$('#tvoice').onclick=()=>setVoiceOn(!VOICE_ON);
+/* gender / thickness are only a draft until Save is pressed */
+$('#gm').onclick=()=>{DG='male';syncVoiceUI();previewDraft()};$('#gf').onclick=()=>{DG='female';syncVoiceUI();previewDraft()};
+$('#pm').oninput=e=>{DPM=+e.target.value;$('#pvm').textContent=pvTxt(DPM)};$('#pf').oninput=e=>{DPF=+e.target.value;$('#pvf').textContent=pvTxt(DPF)};
+$('#pm').onchange=()=>{DG='male';syncVoiceUI();previewDraft()};$('#pf').onchange=()=>{DG='female';syncVoiceUI();previewDraft()};
+function syncLang(){const ok=NEWAPP();$('#rowlang').style.display=ok?'block':'none';if(ok){const l=MHXAndroid.getLang();$('#lbn').classList.toggle('on',l=='bn');$('#len').classList.toggle('on',l=='en')}}
+$('#lbn').onclick=()=>{MHXAndroid.setLang('bn');syncLang()};$('#len').onclick=()=>{MHXAndroid.setLang('en');syncLang()};
+$('#vtest').onclick=previewDraft;
+/* selecting text never jumps across replies: the selection is clamped to the reply where it started */
+document.addEventListener('selectionchange',()=>{const sel=getSelection();if(!sel||sel.rangeCount===0||sel.isCollapsed||!sel.anchorNode)return;
+  const an=sel.anchorNode,fn=sel.focusNode,a=(an.nodeType==1?an:an.parentElement),f=(fn.nodeType==1?fn:fn.parentElement);
+  const at=a&&a.closest&&a.closest('.m.a .txt'),ft=f&&f.closest&&f.closest('.m.a .txt');
+  if(!at||at===ft)return;
+  const fwd=(an.compareDocumentPosition(fn)&Node.DOCUMENT_POSITION_FOLLOWING)!==0||at.compareDocumentPosition(ft||fn)&Node.DOCUMENT_POSITION_FOLLOWING;
+  try{if(fwd){const r=document.createRange();r.selectNodeContents(at);sel.setBaseAndExtent(an,sel.anchorOffset,r.endContainer,r.endOffset)}
+  else{const r=document.createRange();r.selectNodeContents(at);sel.setBaseAndExtent(an,sel.anchorOffset,r.startContainer,r.startOffset)}}catch(e){}});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('.m.a .txt,input,textarea'))e.preventDefault()});
+
+/* ---------- profile ---------- */
+const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PRE_OK=false;
+function loadPre(){PRE_OK=false;if(!U.vip)return;api('presets').then(r=>{const L=r.presets||[],sel=new Set(U.presets||[]),b=$('#ppre');PRE_OK=true;
+  if(!L.length){b.textContent='No instructions yet.';$('#pddt').textContent='No instructions yet';return}
+  b.innerHTML=L.map(p=>`<label class="ddi"><input type="checkbox" class="pck" value="${esc2(p.id)}" ${sel.has(p.id)?'checked':''}><b>${esc2(p.title)}</b></label>`).join('');
+  const up=()=>{const n=[...b.querySelectorAll('.pck:checked')].map(x=>x.nextElementSibling.textContent);$('#pddt').textContent=n.length?n.join(', '):'Select instruction'};
+  b.querySelectorAll('.pck').forEach(x=>x.onchange=up);up()}).catch(()=>{$('#ppre').textContent=''})}
+$('#pddh').onclick=()=>$('#pdd').classList.toggle('open');
+function fillP(){syncLang();$('#pname').value=U.name||'';DG=GENDER;DPM=PM;DPF=PF;$('#rowpitch').style.display=NATIVE_FULL?'block':'none';syncVoiceUI();
+  $('#vstat').textContent=U.shared?'Free Public Access · expires '+new Date(U.expires*1000).toLocaleString('en-US'):U.vip?'VIP active · expires '+new Date(U.vip_until*1000).toLocaleDateString('en-US'):'VIP not active';
+  $('#vbox').style.display=U.vip?'block':'none';$('#vshort').style.display=U.vip?'none':'block';fillAdm();$('#pins').value=U.instructions||'';loadPre();
+  $('#pmem').textContent=(U.memory&&U.memory.length)?'AI remembers: '+U.memory.join(' · '):'AI has not remembered anything yet';
+  $('#astat').textContent='✦ Floating assistant…';api('assist/status').then(a=>{$('#astat').textContent=a.vip?'✦ Floating assistant: unlimited (VIP)':'✦ Floating assistant: '+Math.floor(a.left/60)+' min left today (free: '+Math.round(a.limit/60)+' min/day)'}).catch(()=>{$('#astat').textContent=''})}
+$('#av').onclick=()=>{fillP();$('#modal').style.display='flex'};
+function closeM(){$('#modal').style.display='none'}
+$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
+$('#psave').onclick=async()=>{try{const b={name:$('#pname').value,voice:DG,pitch_m:DPM,pitch_f:DPF};if(U.vip){b.instructions=$('#pins').value;if(PRE_OK)b.presets=[...document.querySelectorAll('#ppre .pck:checked')].map(x=>x.value)}U=(await api('profile',b)).user;
+  GENDER=DG;PM=DPM;PF=DPF;localStorage.mhxG=GENDER;if(AND){MHXAndroid.setGender(GENDER=='male'?'m':'f');if(NATIVE_FULL)MHXAndroid.setPitches(PM/100,PF/100)}
+  stopSay();refreshU();render();closeM();toast('Voice saved ✓ — ভয়েস সেভ হয়েছে')}catch(e){toast(e)}};
+$('#vact').onclick=async()=>{try{U=(await api('vip',{key:$('#vkey').value})).user;$('#vkey').value='';fillP();refreshU()}catch(e){toast(e)}};
+function fillAdm(){$('#admbox').style.display=U.admin?'block':'none'}
+$('#aopen').onclick=()=>{location.href='/admin'};
+$('#vshort').onclick=()=>{location.href='/vipkey'};
+$('#mclr').onclick=async()=>{U=(await api('profile',{clear_memory:1})).user;fillP()};
+
+
+/* ---------- app update check (Android app only) ---------- */
+(function(){
+  if(!window.MHXAndroid)return;                                   /* only inside the Android app */
+  const E=document.getElementById('upd');if(!E)return;
+  const NATIVE=typeof MHXAndroid.getAppVersion=='function'&&typeof MHXAndroid.installApk=='function';   /* very old apps (before v7) have no installer -> link fallback */
+  let info=null,busy=false,snooze=0;
+  const num=v=>String(v).split('.').map(x=>parseInt(x,10)||0);
+  const newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+  const g=id=>document.getElementById(id);
+  async function check(){
+    if(busy||E.classList.contains('on'))return;
+    try{
+      const cur=NATIVE?String(MHXAndroid.getAppVersion()||'0'):'0';
+      const r=await fetch('/api/app/latest?app=ai&v='+encodeURIComponent(cur)+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+      const j=await r.json();if(!j.version||!j.url)return;
+      if(!newer(j.version,cur))return;                           /* nothing newer was uploaded */
+      if(!j.force&&Date.now()<snooze)return;
+      info=j;
+      g('updV').textContent=NATIVE?('বর্তমান ভার্সন '+cur+'  →  নতুন ভার্সন '+j.version):('নতুন ভার্সন '+j.version);
+      const notes=(j.notes||'').trim();
+      g('updN').textContent=notes||'নতুন ভার্সন এসেছে। অনুগ্রহ করে এখনই আপডেট নিন।';
+      g('updNL').style.display='';
+      g('updLater').style.display=j.force?'none':'';
+      g('updB').style.display='none';g('updB').firstElementChild.style.width='0';
+      const gb=g('updGo');gb.disabled=false;
+      if(NATIVE){g('updLink').style.display='none';gb.textContent='আপডেট নাও'}
+      else{const u=location.origin+j.url;g('updLink').style.display='block';g('updLink').textContent='আপনার অ্যাপের ভার্সন পুরনো, তাই নিজে আপডেট হবে না। এই লিংকটি কপি করে ব্রাউজারে খুলুন, APK নামিয়ে ইনস্টল করুন:\n'+u;gb.textContent='লিংক কপি করুন'}
+      E.classList.add('on');
+    }catch(e){}
+  }
+  window.onApkProgress=function(p){const b=g('updB');b.style.display='block';b.firstElementChild.style.width=Math.max(3,p)+'%';
+    const gb=g('updGo');gb.disabled=true;gb.textContent=p>=100?'ইনস্টল হচ্ছে…':'ডাউনলোড হচ্ছে… '+p+'%'};
+  window.onApkDone=function(ok,msg){busy=false;const gb=g('updGo');gb.disabled=false;
+    if(ok){gb.textContent='আবার ইনস্টল করুন'}else{gb.textContent='আপডেট নাও';g('updB').style.display='none';if(msg)alert(msg)}};
+  g('updGo').onclick=function(){
+    if(!info||busy)return;
+    if(!NATIVE){const u=location.origin+info.url;try{navigator.clipboard.writeText(u);this.textContent='কপি হয়েছে ✓'}catch(e){this.textContent='লিংকটি চেপে ধরে কপি করুন'}return}
+    busy=true;this.disabled=true;this.textContent='শুরু হচ্ছে…';
+    try{MHXAndroid.installApk(location.origin+info.url)}catch(e){window.onApkDone(false,'ডাউনলোড শুরু করা যায়নি — অনুগ্রহ করে আবার চেষ্টা করুন।')}};
+  g('updLater').onclick=()=>{E.classList.remove('on');snooze=Date.now()+10*60*1000};
+  check();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  setInterval(check,5*60*1000);                                   /* admin uploads while the app is open -> popup appears within 5 min */
+})();
+</script>
+</body></html>

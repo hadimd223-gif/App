@@ -1,0 +1,71 @@
+name: Build Android APK
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version for ALL apps (MHX AI, GLORY BOT, Keyboard, M H X VOICE, MHX PANEL, MHX MULTI APP), e.g. 10 or 10.1"
+        required: false
+        default: ""
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply version to every app
+        run: |
+          V="${{ github.event.inputs.version }}"
+          if [ -z "$V" ]; then V="$(tr -d ' \r\n' < VERSION.txt | sed 's/^v//')"; fi
+          echo "Building version $V"
+          echo "v$V" > VERSION.txt
+          IFS=. read -r A B C <<< "$V"; CODE=$(( ${A:-0}*1000000 + ${B:-0}*1000 + ${C:-0} ))
+          for f in app/build.gradle glory/build.gradle keyboard/build.gradle voice/build.gradle panel/build.gradle checker/build.gradle multi/app/build.gradle; do
+            sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[^\"]*\"/versionName \"$V\"/" "$f"
+          done
+          grep -n "versionCode\|versionName" app/build.gradle glory/build.gradle keyboard/build.gradle voice/build.gradle panel/build.gradle
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }   # Chaquopy needs a build-time Python to download the bundled modules
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.7 }
+      - run: gradle assembleDebug :glory:assembleRelease :voice:assembleRelease :panel:assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHX-AI-android-apk
+          path: app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHX-GLORY-BOT-apk
+          path: glory/build/outputs/apk/release/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHX-Keyboard-apk
+          path: keyboard/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHX-VOICE-apk
+          path: voice/build/outputs/apk/release/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHX-PANEL-apk
+          path: panel/build/outputs/apk/release/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHX-Checker-apk
+          path: checker/build/outputs/apk/debug/*.apk
+      # ---- MHX MULTI APP (own Gradle 8.14 + JDK 21; a failure here does not stop the other apps) ----
+      - name: Install NDK and CMake for MULTI APP
+        continue-on-error: true
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.13846066" "platforms;android-35" "build-tools;35.0.0"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build MHX MULTI APP
+        working-directory: multi
+        run: bash gradlew :app:assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHX-MULTI-APP-apk
+          path: multi/app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
