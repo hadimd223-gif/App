@@ -2892,7 +2892,7 @@ def git_blob_sha(data):
 
 def stamp_version(path, data, version):
     """Writes the chosen version into EVERY app (MHX AI, GLORY BOT, Keyboard) + VERSION.txt, so all apps are built as the same version."""
-    if path not in ("app/build.gradle", "glory/build.gradle", "keyboard/build.gradle", "voice/build.gradle", "panel/build.gradle", "multi/app/build.gradle") or not version:
+    if path not in ("app/build.gradle", "glory/build.gradle", "keyboard/build.gradle", "voice/build.gradle", "panel/build.gradle", "checker/build.gradle", "multi/app/build.gradle") or not version:
         if path == "VERSION.txt" and version:
             return ("v%s\n" % version).encode("utf-8")
         return data
@@ -2907,13 +2907,15 @@ def read_zip(raw):
     names = [n for n in z.namelist() if not n.endswith("/") and not any(p in n for p in SKIP_PARTS)]
     if not names:
         raise RuntimeError("জিপ ফাইলটি খালি")
-    tops = {n.split("/")[0] for n in names}
-    strip = len(tops) == 1 and all("/" in n for n in names)   # one wrapper folder like mhx-app/ -> remove it
-    files = {}
-    for n in names:
-        p = n.split("/", 1)[1] if strip else n
-        if p:
-            files[p] = z.read(n)
+    # the project root is the folder holding settings.gradle, however many wrapper folders are around it
+    roots = sorted((n[:-len("settings.gradle")] for n in names
+                    if n == "settings.gradle" or n.endswith("/settings.gradle")), key=lambda r: r.count("/"))
+    if roots:
+        root = roots[0]
+    else:
+        tops = {n.split("/")[0] for n in names}
+        root = tops.pop() + "/" if len(tops) == 1 and all("/" in n for n in names) else ""
+    files = {n[len(root):]: z.read(n) for n in names if n.startswith(root)}
     return files
 
 
@@ -2934,6 +2936,7 @@ def deploy_job(jid, raw, version, msg):
         files = read_zip(raw)
         if version:
             files = {p: stamp_version(p, d, version) for p, d in files.items()}
+            files["VERSION.txt"] = ("v%s\n" % version).encode("utf-8")
         log("%d টি ফাইল পাওয়া গেছে" % len(files), 8)
         ref = gh_call("GET", "/repos/%s/%s/git/ref/heads/%s" % (u, rp, br), tok).json()
         head = ref["object"]["sha"]
@@ -3050,6 +3053,11 @@ def a_gh_publish():
                        tok).json().get("workflow_runs") or []
         if not runs or runs[0].get("status") != "completed":
             return err("সর্বশেষ বিল্ড এখনো শেষ হয়নি — শেষ হওয়া পর্যন্ত অপেক্ষা করুন")
+        if runs[0].get("event") == "push":
+            vf = gh_call("GET", "/repos/%s/%s/contents/VERSION.txt?ref=%s" % (u, rp, runs[0]["head_sha"]), tok).json()
+            built = base64.b64decode(vf["content"]).decode("utf-8").strip().lstrip("v")
+            if built != ver:
+                return err("সর্বশেষ বিল্ডটি ভার্সন %s-এর, %s-এর নয়। আগে ভার্সন %s দিয়ে জিপ ডিপ্লয় করে বিল্ড শেষ হতে দিন।" % (built, ver, ver))
         arts = gh_call("GET", "/repos/%s/%s/actions/runs/%s/artifacts" % (u, rp, runs[0]["id"]), tok).json().get("artifacts") or []
         ap = app_id()
         key = APP_ARTIFACT[ap]
