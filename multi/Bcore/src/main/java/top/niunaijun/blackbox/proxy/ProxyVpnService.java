@@ -98,7 +98,7 @@ public class ProxyVpnService extends VpnService {
         }
         
         return builder
-            .setContentTitle("BlackBox VPN Active")
+            .setContentTitle("MHX MULTI APP VPN Active")
             .setContentText("Managing network access for sandboxed apps")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)

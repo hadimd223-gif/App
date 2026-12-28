@@ -137,6 +137,8 @@ public class IOCore {
                 
                 rule.put("/sdcard", external.getAbsolutePath());
                 rule.put(String.format("/storage/emulated/%d", systemUserId), external.getAbsolutePath());
+                rule.put("/storage/self/primary", external.getAbsolutePath());
+                rule.put("/mnt/sdcard", external.getAbsolutePath());
 
                 blackRule.add("/sdcard/Pictures");
                 blackRule.add(String.format("/storage/emulated/%d/Pictures", systemUserId));

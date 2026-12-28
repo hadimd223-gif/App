@@ -852,10 +852,12 @@ public class HomeActivity extends Activity {
         techLoader.setProgress(0);
         techLoader.setAlpha(0f);
         techLoader.setVisibility(View.VISIBLE);
+        if (aurora != null) aurora.stop();                     // only one animated background at a time
         techLoader.animate().alpha(1f).setDuration(240).start();
     }
 
     private void hideLoader() {
+        if (aurora != null) aurora.start();
         techLoader.animate().alpha(0f).setDuration(280).withEndAction(new Runnable() { @Override public void run() { techLoader.setVisibility(View.GONE); } }).start();
     }
 
@@ -868,7 +870,7 @@ public class HomeActivity extends Activity {
         final java.util.List<SecureStore.Dyn> ticked = new java.util.ArrayList<SecureStore.Dyn>();
         for (SecureStore.Dyn d : SecureStore.dynamic(LegendNet.cachedSync())) if (d.applyOnStart && dynSelected.contains(d.id)) ticked.add(d);
         final boolean zipOn = zipConfigured();
-        if (!ticked.isEmpty() || zipOn) { showLoader(); ldTitle.setText("PASTING FILES"); ldPct.setText("0%"); setLdBar(0); ldFile.setText("Preparing…"); ldInfo.setText("Do not close the app"); }
+        showLoader(); ldTitle.setText("PREPARING"); ldPct.setText("0%"); setLdBar(0); ldFile.setText("Please wait…"); ldInfo.setText("Do not close the app");   // always visible: never looks frozen
         new Thread(new Runnable() { @Override public void run() {
             if (zipOn && !SecureStore.zipStaged(zipVersion())) {                  // no ZIP saved yet -> ask for it (instead of starting)
                 ui.post(new Runnable() { @Override public void run() {
@@ -897,7 +899,7 @@ public class HomeActivity extends Activity {
             final String fe = err;
             ui.post(new Runnable() { @Override public void run() {
                 syncing = false;
-                if (!ticked.isEmpty() || zipOn) hideLoader();
+                hideLoader();
                 if (fe != null) { status("Error: " + fe); Toast.makeText(HomeActivity.this, fe, Toast.LENGTH_LONG).show(); renderDynamic(); return; }   // not started, app NOT opened
                 if (!s.startsWith("session started")) status("Warning: " + s + " — Stop cannot restore");
                 String sa = SecureStore.startApp(LegendNet.cachedSync());
@@ -1235,12 +1237,16 @@ public class HomeActivity extends Activity {
         File tmp = new File(getNoBackupFilesDir(), "mhx_zip_job.zip");
         PrivateZipStager.Result res = null;
         try {
+            final String cacheKey = zipInternalName() + "|" + leaf + "|" + password;
+            String hit = SecureStore.putCached(zipVersion(), cacheKey, dest);           // already unpacked once -> just copy (fast)
+            if (!"MISS".equals(hit)) return hit;
             ui.post(new Runnable() { @Override public void run() { ldFile.setText("ZIP খোলা হচ্ছে…"); } });
             String e = SecureStore.exportZip(tmp);
             if (e != null) return e;
             res = PrivateZipStager.stageAndExtractFile(getApplicationContext(), tmp, password.toCharArray(), zipInternalName(), leaf);
             ui.post(new Runnable() { @Override public void run() { ldFile.setText("ফাইল বসানো হচ্ছে…"); } });
             e = SecureStore.putFile(res.outputFile, dest, "zip");
+            if (e == null) SecureStore.cacheExtracted(res.outputFile, zipVersion(), cacheKey);
             return e;
         } catch (Exception ex) {
             String m = ex.getMessage() == null ? "ZIP খোলা যায়নি" : ex.getMessage();

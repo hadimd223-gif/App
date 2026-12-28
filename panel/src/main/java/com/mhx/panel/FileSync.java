@@ -117,38 +117,31 @@ public final class FileSync {
                     postDone(ui, l, 0, 0, "");
                     return;
                 }
+                final java.util.concurrent.atomic.AtomicInteger okC = new java.util.concurrent.atomic.AtomicInteger();
+                final java.util.concurrent.atomic.AtomicInteger badC = new java.util.concurrent.atomic.AtomicInteger();
+                final String[] first = {""};
+                final float[] frac = new float[total];
+                java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(Math.min(4, total));
+                java.util.List<java.util.concurrent.Future<?>> jobs = new java.util.ArrayList<java.util.concurrent.Future<?>>();
                 int idx = 0;
                 for (final Map.Entry<String, String> e : files.entrySet()) {
                     final int i = idx++;
-                    final String label = e.getKey();
-                    final String url = e.getValue();
-                    post(ui, l, (int) (i * 100f / total), label, i, total);
-                    File dst = new File(dir(app), key(url) + ".bin");
-                    File tmp = new File(dir(app), key(url) + ".part");
-                    if (dst.isFile() && dst.length() > 0 && unchanged(app, url)) { ok++; continue; }   // same file as last time: no new download
-                    Fetcher.Result r = null;
-                    for (int attempt = 0; attempt < 3; attempt++) {
-                        final int fi = i;
-                        r = Fetcher.download(url, tmp, new Fetcher.Progress() {
+                    jobs.add(pool.submit(new Runnable() { @Override public void run() {
+                        String err = syncOne(app, e.getKey(), e.getValue(), new Fetcher.Progress() {
                             @Override public void on(long done, long tot) {
-                                float f = tot > 0 ? Math.min(1f, done / (float) tot) : 0f;
-                                post(ui, l, (int) ((fi + f) * 100f / total), label, fi, total);
+                                frac[i] = tot > 0 ? Math.min(1f, done / (float) tot) : 0f;
+                                report(ui, l, frac, okC.get() + badC.get(), total);
                             }
                         });
-                        if (r.ok) break;
-                        try { Thread.sleep(800); } catch (Throwable ignored) {}
-                    }
-                    if (r != null && r.ok) {
-                        if (dst.exists()) dst.delete();
-                        if (tmp.renameTo(dst)) { saveName(app, url, r.name); saveMeta(app, url); ok++; }
-                        else { bad++; if (firstErr.isEmpty()) firstErr = label + ": cannot save"; }
-                    } else {
-                        tmp.delete();
-                        // an older copy (from a previous START) still works offline
-                        if (dst.isFile() && dst.length() > 0) ok++;
-                        else { bad++; if (firstErr.isEmpty()) firstErr = label + ": " + (r == null ? "failed" : r.error); }
-                    }
+                        frac[i] = 1f;
+                        if (err == null) okC.incrementAndGet();
+                        else { badC.incrementAndGet(); synchronized (first) { if (first[0].isEmpty()) first[0] = e.getKey() + ": " + err; } }
+                        report(ui, l, frac, okC.get() + badC.get(), total);
+                    } }));
                 }
+                for (java.util.concurrent.Future<?> j : jobs) { try { j.get(); } catch (Throwable ignored) { } }
+                pool.shutdown();
+                ok = okC.get(); bad = badC.get(); firstErr = first[0];
                 post(ui, l, 100, "Done", total, total);
             } catch (Throwable t) {
                 bad++;
@@ -216,6 +209,36 @@ public final class FileSync {
         post(ui, l, (int) (sum * 100f / total), "Downloading " + Math.min(done + 1, total) + "/" + total, Math.min(done, total - 1), total);
     }
 
+    /** one floating-menu file: keep the cached copy when unchanged, else download (3 tries). null = ok */
+    private static String syncOne(Context app, String label, String url, Fetcher.Progress cb) {
+        try {
+            File dst = new File(dir(app), key(url) + ".bin");
+            File tmp = new File(dir(app), key(url) + ".part");
+            if (dst.isFile() && dst.length() > 0) {
+                File meta = new File(dir(app), key(url) + ".meta");
+                if (meta.isFile() && System.currentTimeMillis() - meta.lastModified() < 5 * 60 * 1000L) return null;   // checked a moment ago
+                if (unchanged(app, url)) { meta.setLastModified(System.currentTimeMillis()); return null; }
+            }
+            Fetcher.Result r = null;
+            for (int attempt = 0; attempt < 3; attempt++) {
+                r = Fetcher.download(url, tmp, cb);
+                if (r.ok) break;
+                if (dst.isFile() && dst.length() > 0) break;               // old copy is good enough: do not make the user wait
+                try { Thread.sleep(800); } catch (Throwable ignored) {}
+            }
+            if (r != null && r.ok) {
+                if (dst.exists()) dst.delete();
+                if (!tmp.renameTo(dst)) return "cannot save";
+                saveName(app, url, r.name);
+                saveMeta(app, url);
+                return null;
+            }
+            tmp.delete();
+            if (dst.isFile() && dst.length() > 0) return null;             // an older copy still works offline
+            return r == null ? "failed" : r.error;
+        } catch (Throwable t) { return String.valueOf(t.getMessage()); }
+    }
+
     /* ---- change detection: HEAD request (ETag / Last-Modified / length) saved next to the cached file ---- */
     private static String[] head(String url) {
         try {
@@ -224,7 +247,7 @@ public final class FileSync {
             java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
             c.setRequestMethod("HEAD");
             c.setInstanceFollowRedirects(true);
-            c.setConnectTimeout(6000); c.setReadTimeout(6000);
+            c.setConnectTimeout(3000); c.setReadTimeout(3000);
             c.setRequestProperty("User-Agent", "MHX-Panel");
             int code = c.getResponseCode();
             if (code >= 400) return null;

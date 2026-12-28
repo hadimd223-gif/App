@@ -187,7 +187,16 @@ final class TechUi {
         private final float[][] nodes = new float[16][2];
         private final float[][] spark = new float[26][4];     // x, y, speed, size
         private float t;
-        private ValueAnimator va;
+        private boolean running = false;
+        private Shader base, top, vignette;
+        private final Runnable tick = new Runnable() {
+            @Override public void run() {
+                if (!running) return;
+                t = (android.os.SystemClock.uptimeMillis() % 9000L) / 9000f;
+                invalidate();
+                postDelayed(this, 40);
+            }
+        };
         Bg(Context c) {
             super(c);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(c, 1f));
@@ -211,28 +220,21 @@ final class TechUi {
                 }
                 traces[i] = q; nodes[i][0] = x; nodes[i][1] = y;
             }
+            base = new LinearGradient(0, 0, 0, Math.max(1, h), new int[]{0xFF0B1E3A, 0xFF07142A, 0xFF050D1B}, new float[]{0, .5f, 1}, Shader.TileMode.CLAMP);
+            top = new RadialGradient(w * 0.5f, h * 0.2f, Math.max(1f, w * 0.9f), 0x331A5CA8, 0x00000000, Shader.TileMode.CLAMP);
+            vignette = new RadialGradient(w / 2f, h / 2f, Math.max(1f, Math.max(w, h) * 0.75f), 0x00000000, 0xAA02060E, Shader.TileMode.CLAMP);
             for (float[] s : spark) { s[0] = rnd.nextFloat() * w; s[1] = rnd.nextFloat() * h; s[2] = 0.15f + rnd.nextFloat() * 0.5f; s[3] = (0.8f + rnd.nextFloat() * 1.8f) * u; }
         }
-        void start() {
-            if (va != null && va.isRunning()) return;
-            va = ValueAnimator.ofFloat(0f, 1f);
-            va.setDuration(9000); va.setRepeatCount(ValueAnimator.INFINITE); va.setInterpolator(new LinearInterpolator());
-            va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                @Override public void onAnimationUpdate(ValueAnimator a) { t = (Float) a.getAnimatedValue(); invalidate(); }
-            });
-            va.start();
-        }
-        void stop() { if (va != null) va.cancel(); }
+        void start() { if (running) return; running = true; removeCallbacks(tick); post(tick); }
+        void stop() { running = false; removeCallbacks(tick); }
         @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); start(); }
         @Override protected void onDetachedFromWindow() { stop(); super.onDetachedFromWindow(); }
         @Override protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
             p.setShader(null);
-            sp.setShader(new LinearGradient(0, 0, 0, h, new int[]{0xFF0B1E3A, 0xFF07142A, 0xFF050D1B}, new float[]{0, .5f, 1}, Shader.TileMode.CLAMP));
+            sp.setShader(base);
             c.drawRect(0, 0, w, h, sp);
-            sp.setShader(new RadialGradient(w * 0.5f, h * 0.2f, w * 0.9f, 0x331A5CA8, 0x00000000, Shader.TileMode.CLAMP));
-            c.drawRect(0, 0, w, h, sp);
-            sp.setShader(new RadialGradient(w * (0.2f + 0.1f * (float) Math.sin(t * 6.283f)), h * 0.85f, w * 0.8f, 0x22FFB23E, 0x00000000, Shader.TileMode.CLAMP));
+            sp.setShader(top);
             c.drawRect(0, 0, w, h, sp);
             sp.setShader(null);
             for (int i = 0; i < traces.length; i++) {
@@ -252,7 +254,7 @@ final class TechUi {
                 c.drawCircle(s[0] + 6f * (float) Math.sin(t * 6.283f + i), y, s[3], cp);
             }
             // vignette
-            sp.setShader(new RadialGradient(w / 2f, h / 2f, Math.max(w, h) * 0.75f, 0x00000000, 0xAA02060E, Shader.TileMode.CLAMP));
+            sp.setShader(vignette);
             c.drawRect(0, 0, w, h, sp);
         }
     }

@@ -1,0 +1,8 @@
+MHX PANEL - START freeze / crash fix
+1. UI thread was blocking on the SecureStore lock (dashboard asked for the backup count while START held it) -> "app not responding". Now lock-free.
+2. START always shows the loader (session prepare/restore could run silently).
+3. Floating-menu files: checked/downloaded 4 at a time, 3 s HEAD timeout, no re-check within 5 minutes.
+4. ZIP: unpacked only once per admin ZIP version; later STARTs copy the cached extracted file (root:root 600).
+5. su start has a 20 s guard; background animation ~25 fps with cached gradients and paused behind the loader.
+Changed: HomeActivity, SecureStore, FileSync, FastRoot, TechUi. Not compiled here.
+If it still crashes:  adb logcat -b crash -d   and   adb logcat -d -s MHXStore AndroidRuntime ActivityManager

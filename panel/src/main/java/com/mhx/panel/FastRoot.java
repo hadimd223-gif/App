@@ -22,7 +22,14 @@ final class FastRoot {
         String[][] tries = {{"su", "--mount-master"}, {"su"}};
         for (String[] t : tries) {
             try {
-                Process p = new ProcessBuilder(t).redirectErrorStream(true).start();
+                final Process p = new ProcessBuilder(t).redirectErrorStream(true).start();
+                final boolean[] answered = {false};
+                Thread wd = new Thread(new Runnable() { @Override public void run() {
+                    try { Thread.sleep(20000L); } catch (InterruptedException e) { return; }
+                    if (!answered[0]) { try { p.destroy(); } catch (Throwable ignored) { } }
+                } });
+                wd.setDaemon(true);
+                wd.start();
                 OutputStream o = p.getOutputStream();
                 BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"));
                 o.write("echo __MHX_UID__$(id -u)\n".getBytes("UTF-8"));
@@ -30,6 +37,8 @@ final class FastRoot {
                 String l;
                 boolean ok = false;
                 while ((l = r.readLine()) != null) { if (l.contains("__MHX_UID__0")) { ok = true; break; } if (l.contains("__MHX_UID__")) break; }
+                answered[0] = true;
+                wd.interrupt();
                 if (ok) { proc = p; os = o; br = r; return true; }
                 p.destroy();
             } catch (Throwable ignored) { }

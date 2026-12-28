@@ -12,8 +12,8 @@ android {
         applicationId "com.mhx.multi"
         minSdk rootProject.ext.minSdk
         targetSdk rootProject.ext.targetSdkVersion
-        versionCode 20008000
-        versionName "20.8"
+        versionCode 1000000
+        versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -51,7 +51,7 @@ android {
     }
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach { output ->
-            output.outputFileName = "BlackBox_${variant.versionName}_${output.baseName}.apk"
+            output.outputFileName = "MHX_MULTI_APP_${variant.versionName}_${output.baseName}.apk"
         }
     }
 }

@@ -230,6 +230,7 @@ public final class SecureStore {
     }
 
     private static void saveMf() {
+        try { trackedNow = mf().optJSONArray("items") == null ? 0 : mf().optJSONArray("items").length(); } catch (Throwable ignored) {}
         try { if (!writeRoot(root() + "/session/manifest.json", mf().toString())) Log.e(TAG, "manifest write failed"); } catch (Throwable t) { Log.e(TAG, "manifest: " + t); }
     }
 
@@ -296,10 +297,9 @@ public final class SecureStore {
 
     public static boolean isActive() { return sessionActive; }
 
-    /** number of paths currently tracked for the Stop restore (no root call: last known state) */
-    public static synchronized int trackedCount() {
-        try { return manifest == null || manifest.optJSONArray("items") == null ? 0 : manifest.optJSONArray("items").length(); } catch (Throwable t) { return 0; }
-    }
+    /** number of paths tracked for the Stop restore. NEVER locks: it is read on the UI thread while root work holds the class lock. */
+    public static int trackedCount() { return trackedNow; }
+    private static volatile int trackedNow = 0;
 
     /** STOP: restore every file/path modified since START to its backed-up original. Returns "ok/total". */
     public static synchronized String restoreAll() {
@@ -354,6 +354,7 @@ public final class SecureStore {
         String sha = sha256(src);
         if (sha.isEmpty()) return "ZIP could not be read";
         String z = zipDir() + "/admin.zip";
+        FastRoot.run("rm -f " + q(zipDir()) + "/out_*", 20000L);
         RootUtil.Res r = FastRoot.run("D=" + q(zipDir()) + "; mkdir -p \"$D\" && chown 0:0 \"$D\" && chmod 700 \"$D\"; z=" + q(z) + "; chattr -i \"$z\" 2>/dev/null; rm -f \"$z.tmp\"; "
                 + "cat " + q(src.getAbsolutePath()) + " > \"$z.tmp\" && chown 0:0 \"$z.tmp\" && chmod 600 \"$z.tmp\" && mv -f \"$z.tmp\" \"$z\"; "
                 + "chattr +i \"$z\" 2>/dev/null; sync; echo H=$(sha256sum \"$z\" | cut -d' ' -f1); echo M=$(stat -c %a:%u:%g \"$z\")", 600000L);
@@ -403,6 +404,36 @@ public final class SecureStore {
         if (!sha.equals(val(r.out, "H"))) { Log.e(TAG, "PUT FAIL path=" + t + " out=" + r.out); return "could not replace " + t; }
         Log.i(TAG, "PUT OK ref=" + ref + " target=" + t + " sha256=OK");
         return null;
+    }
+
+    /* ── extracted-file cache: after the first START the ZIP is not unpacked again (same admin ZIP version + same file) ── */
+    private static String outPath(int version, String key) { return zipDir() + "/out_" + version + "_" + sha256str(key).substring(0, 16) + ".bin"; }
+
+    /** replaces target from the cached extracted file. "MISS" = nothing cached yet, null = done, else the error */
+    public static synchronized String putCached(int version, String key, String target) {
+        if (root() == null) return "root storage not available (is root granted?)";
+        String f = outPath(version, key);
+        String want = readRoot(f + ".sha").trim();
+        if (!want.matches("[0-9a-f]{64}")) return "MISS";
+        final String t = norm(target);
+        String err = snapshot(t, "zip");
+        if (err != null) return err;
+        remountRw(t);
+        RootUtil.Res r = FastRoot.run("s=" + q(f) + "; d=" + q(t) + "; w=" + q(want) + "; [ -f \"$s\" ] || { echo ERR=miss; }; if [ -f \"$s\" ]; then p=$(dirname \"$d\"); [ -d \"$p\" ] || mkdir -p \"$p\"; chattr -i \"$d\" 2>/dev/null; "
+                + "o=$(stat -c %u:%g \"$d\" 2>/dev/null); [ -z \"$o\" ] && o=$(stat -c %u:%g \"$p\" 2>/dev/null); m=$(stat -c %a \"$d\" 2>/dev/null); [ -z \"$m\" ] && m=660; "
+                + "n=\"$d.mhxnew\"; cat \"$s\" > \"$n\"; if [ \"$(sha256sum \"$n\" | cut -d' ' -f1)\" = \"$w\" ]; then [ -z \"$o\" ] || chown \"$o\" \"$n\"; chmod \"$m\" \"$n\"; mv -f \"$n\" \"$d\"; restorecon \"$d\" >/dev/null 2>&1; echo DONE=1; else rm -f \"$n\"; fi; fi", 600000L);
+        if (r.out.contains("DONE=1")) { Log.i(TAG, "PUT OK (cached) target=" + t); return null; }
+        FastRoot.run("rm -f " + q(f) + " " + q(f + ".sha"), 20000L);
+        return "MISS";
+    }
+
+    /** remember the extracted file (root:root 600) for the next START */
+    public static synchronized void cacheExtracted(File src, int version, String key) {
+        if (root() == null) return;
+        String sha = sha256(src), f = outPath(version, key);
+        if (sha.isEmpty()) return;
+        FastRoot.run("rm -f " + q(zipDir()) + "/out_*; cat " + q(src.getAbsolutePath()) + " > " + q(f) + " && chown 0:0 " + q(f) + " && chmod 600 " + q(f), 600000L);
+        writeRoot(f + ".sha", sha);
     }
 
     /* ───────────── dynamic button ───────────── */

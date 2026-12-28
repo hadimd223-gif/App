@@ -2126,7 +2126,7 @@ public class BlackBoxCore extends ClientConfiguration {
                             }
                             
                             builder.setSmallIcon(android.R.drawable.stat_notify_error)
-                                   .setContentTitle("BlackBox Log Upload Failed")
+                                   .setContentTitle("MHX MULTI APP Log Upload Failed")
                                    .setContentText(error)
                                    .setAutoCancel(true);
                                    
@@ -2157,7 +2157,7 @@ public class BlackBoxCore extends ClientConfiguration {
                             }
 
                             builder.setSmallIcon(android.R.drawable.stat_sys_upload_done)
-                                   .setContentTitle("BlackBox Log Upload")
+                                   .setContentTitle("MHX MULTI APP Log Upload")
                                    .setContentText("Logs sent successfully")
                                    .setAutoCancel(true);
 
