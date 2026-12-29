@@ -1241,4 +1241,32 @@ tile.onclick=()=>openPg('master');
   else if(/normal|সাধারণ|file|ফাইল/.test(v)||!v){rd.checked=false;window.pbRd&&pbRd();h.textContent='সাধারণ বাটন: চাপলেই ফাইল নির্দিষ্ট পাথে বসবে।'}});
 })();
 </script>
+<script>
+/* ===== Cheater Detected page ===== */
+(function(){
+const t=document.createElement('button');t.className='tile';t.dataset.pg='cheat';t.dataset.l='cheater detected block ip device চিটার ব্লক';
+t.innerHTML='<b>⚠ Cheater Detected</b>';$('#tiles').appendChild(t);
+const s=document.createElement('section');s.className='pg';s.id='pg-cheat';s.hidden=true;s.dataset.t='Cheater Detected';s.dataset.s='IP, ডিভাইস, ব্লক ও আনব্লক';
+s.innerHTML='<div class="card"><div id="gl"></div><input id="gq" placeholder="ডিভাইস নাম / ID / IP খুঁজুন" style="width:100%;margin:10px 0"><label class="chk"><input type="checkbox" id="gc" checked> শুধু চিটার ও ব্লক করা</label><div class="tbl"><table id="gtb" style="min-width:760px"></table></div></div>';
+$('#pg-dash').parentNode.appendChild(s);
+let G={rows:[],links:{},now:0};
+const d=x=>x?new Date(x*1000).toLocaleString():'—';
+function draw(){const q=$('#gq').value.trim().toLowerCase(),only=$('#gc').checked;
+  $('#gl').innerHTML=Object.entries(G.links).map(([k,u])=>`<div>${esc(k)}: <a href="${esc(u)}" target="_blank" style="color:var(--v2)">${esc(u)}</a></div>`).join('');
+  const R=G.rows.filter(r=>(!only||r.cheats||r.perm||r.until>G.now)&&(!q||[r.id,r.name,...r.ips].join(' ').toLowerCase().includes(q)));
+  $('#gtb').innerHTML='<tr><th>ডিভাইস</th><th>Hardware ID</th><th>IP</th><th>চিটার (কতবার / কোথায়)</th><th>শেষ দেখা</th><th>অবস্থা</th><th></th></tr>'+(R.map(r=>{
+    const st=r.perm?'<span class="bd no">স্থায়ী ব্লক</span>':r.until>G.now?'<span class="bd no">ব্লক: '+esc(d(r.until))+'</span>':'<span class="bd ok">চালু</span>';
+    const u=G.links[r.cheat_kind];
+    const b=(c,l)=>`<button class="btn gh sm" data-g="${c}" data-id="${esc(r.id)}">${l}</button>`;
+    return `<tr><td>${esc(r.name||'—')}</td><td><code data-c="${esc(r.id)}">${esc(r.id)}</code></td><td>${r.ips.map(esc).join('<br>')}</td><td>${r.cheats||0}${u?` · <a href="${esc(u)}" target="_blank" style="color:var(--v2)">${esc(r.cheat_kind)}</a>`:''}</td><td>${esc(d(r.last))}</td><td>${st}</td><td style="white-space:nowrap">${b('day','২৪ ঘণ্টা ব্লক')} ${b('block','ব্লক')} ${b('unblock','আনব্লক')}</td></tr>`}).join('')||'<tr><td colspan="7" class="emp">কিছু নেই</td></tr>')}
+async function load(){G=await api('guard/list');draw()}
+$('#gq').oninput=$('#gc').onchange=draw;
+s.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;
+  if(b.dataset.g==='block'&&!confirm('এই ডিভাইস স্থায়ীভাবে ব্লক করবেন?'))return;
+  try{G=await api('guard/'+b.dataset.g,{id:b.dataset.id});draw();toast('সেভ হয়েছে')}catch(x){toast(x)}});
+const prev=openPg;openPg=id=>{prev(id);if(id==='cheat')load().catch(toast)};
+t.onclick=()=>openPg('cheat');
+$('#rf').addEventListener('click',()=>{if(!s.hidden)load().catch(toast)});
+})();
+</script>
 </body></html>

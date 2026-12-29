@@ -9,8 +9,13 @@ for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
 return H.map(function(x){return('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
 var ev=0;['touchstart','pointerdown','mousedown','keydown','scroll','touchmove','click'].forEach(function(e){addEventListener(e,function(){ev++},{passive:true,capture:true})});
 window.MHXG=async function(body){
-  var r=await fetch('/api/short/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:body.kind,cid:body.cid,s:body.s})});
-  var j={};try{j=await r.json()}catch(e){}
+  var r,j={};
+  for(var i=0;i<3;i++){
+    try{r=await fetch('/api/short/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:body.kind,cid:body.cid,s:body.s})});j=await r.json()}catch(e){r=null;j={}}
+    if(r&&r.status<500)break;
+    await new Promise(function(f){setTimeout(f,2000)});
+  }
+  if(!r)r={ok:false};
   var t0=Date.now();
   if(j.done)return Object.assign({},body,{again:1});
   if(!r.ok||!j.ch)return Object.assign({},body,{guard:'x'});
@@ -19,3 +24,14 @@ window.MHXG=async function(body){
   var left=((j.wait||6)+1)*1000-(Date.now()-t0);if(left>0)await new Promise(function(f){setTimeout(f,left)});
   return Object.assign({},body,{pow:n,ev:ev,ch:j.ch,wd:navigator.webdriver?1:0,sw:screen.width+'x'+screen.height,tz:(new Date()).getTimezoneOffset()});
 }})();
+
+/* Contact Admin block under every "Cheater Detected" message */
+new MutationObserver(function(){
+  var c=document.querySelector('.cheat');
+  if(!c||document.getElementById('mhxadm'))return;
+  var box=document.createElement('div');box.id='mhxadm';box.style.marginTop='16px';
+  box.innerHTML='<a target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:16px;background:#229ED9;color:#fff;font-weight:800;text-decoration:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1 1.4 11.6c-1-.3-1.1-1 .2-1.5L20.500 2.800c.9-.3 1.700.2 1.400 1.500z"/></svg>Contact Admin</a><p style="margin:10px 0 0">স্ক্রিনশট নিয়ে অ্যাডমিনকে পাঠান</p>';
+  c.parentNode.appendChild(box);
+  var a=box.querySelector('a');a.style.display='none';
+  fetch('/api/guard/contact').then(function(r){return r.json()}).then(function(j){if(j.support){a.href=j.support;a.style.display='flex'}}).catch(function(){});
+}).observe(document.documentElement,{childList:true,subtree:true});
