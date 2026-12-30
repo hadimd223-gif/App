@@ -3,45 +3,79 @@
 button,input,select{font-size:16px;border-radius:22px;border:1px solid #e7b39b;padding:10px 14px;margin:4px;background:#ffd9e2;color:#4a0d2e}
 .m{background:#ffffff22;border-radius:16px;padding:8px 12px;margin:6px 30px 6px 0;text-align:left;animation:u .6s;word-wrap:break-word}.me{margin:6px 0 6px 30px;background:#e0688a66}
 .m img,.m video,audio{max-width:100%}.m small{display:block;opacity:.8}@keyframes u{from{opacity:0;transform:translateY(40px) scale(.8)}}
-i{position:fixed;bottom:-30px;font-style:normal;animation:f 9s linear infinite;pointer-events:none;opacity:.4}@keyframes f{to{transform:translateY(-110vh) rotate(60deg)}}[hidden]{display:none}</style>
-<h2>💗 Love You 💗</h2><p id=note></p>
-<div id=s0><button onclick="show('s1')">Connecting 💞</button></div>
-<div id=s1 hidden><button onclick="show('s2')">Join</button><br><button onclick="enter('create')">Create</button></div>
+i{position:fixed;bottom:-30px;font-style:normal;animation:f 9s linear infinite;pointer-events:none;opacity:.4}@keyframes f{to{transform:translateY(-110vh) rotate(60deg)}}[hidden]{display:none}</style><style>@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Hind+Siliguri:wght@400;600&display=swap');</style><style>body{background:radial-gradient(circle at 20% 0,#8d2f5c,#3b0b27 45%,#12040c) fixed;color:#ffeee5;font-family:serif}
+body.noir{background:#10070d}body.rose{background:linear-gradient(#b0486f,#3d0c22) fixed}
+h2{font:italic 40px cursive;color:#f3d29b;text-shadow:0 0 18px #ff6f9f}
+#main>*,#s0,#s1,#s2{background:#ffffff12;border:1px solid #e8c38a88;border-radius:24px;padding:10px;margin:12px auto;backdrop-filter:blur(14px);box-shadow:0 10px 30px #0006}
+button,select,input{background:#ffffff18;color:#ffeee5;border-color:#e8c38a;transition:transform .2s}button:active{transform:scale(.9)}option{color:#000}.on{background:#c04a75}
+#grid{max-height:240px;overflow:auto}#grid button{font-size:26px;border:0;background:none;padding:4px}
+.fly{position:fixed;left:45%;bottom:60px;font-size:48px;animation:fl 1s forwards;z-index:9}@keyframes fl{to{transform:translateY(-80vh) scale(1.6);opacity:0}}
+.rec::after{content:' ▁▃▆▇▅▂';display:inline-block;animation:w .4s infinite alternate}@keyframes w{to{transform:scaleY(1.8)}}</style>
+<style>body{font-family:'Hind Siliguri',sans-serif;max-width:520px;margin:auto;padding:18px}
+header p{margin:-6px 0 16px;letter-spacing:5px;font-size:11px;color:#e8c38a}h2{font:52px 'Great Vibes',cursive;margin:0;background:linear-gradient(100deg,#b98a4e,#fff0cf,#d99b7c,#fff0cf);background-size:250%;-webkit-background-clip:text;color:transparent;animation:sh 6s linear infinite}@keyframes sh{to{background-position:250%}}
+.crest{width:54px;fill:#a8305f;stroke:#f3d29b;stroke-width:.8;filter:drop-shadow(0 0 14px #ff6f9f);animation:beat 1.8s ease-in-out infinite}@keyframes beat{15%{transform:scale(1.12)}}
+i{color:#e8c38a}button{font-family:inherit;font-weight:600;background:linear-gradient(145deg,#7a2450,#3a0b27);border:1px solid #e8c38a99;box-shadow:inset 0 1px #ffffff33,0 4px 12px #0005}
+#s0 button,#main>button:first-of-type{background:linear-gradient(110deg,#c9975b,#ffe7bd,#c9975b);color:#3a0b27;padding:14px 34px}
+.on{background:linear-gradient(145deg,#d0567f,#8d2f5c)}button svg{width:17px;height:17px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input,select{background:#14040d99;padding:12px 16px}#t{width:100%;box-sizing:border-box}input:focus{outline:2px solid #e8c38a}input[type=range]{accent-color:#e8c38a}summary{color:#f3d29b;font-weight:600}
+#em button,#grid button{border-radius:50%}.m{border:1px solid #e8c38a55;border-radius:20px 20px 20px 4px}.me{border-radius:20px 20px 4px 20px}</style>
+<header><svg viewBox="0 0 24 24" class=crest><path d="M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c2 0 3.8 1.2 5 3 1.2-1.8 3-3 5-3 2.8 0 5 2.3 5 5.2 0 3.8-3 7.300-10 12.8z"/></svg><h2>Love You</h2><p>ONLY YOU &amp; ME</p></header><p id=note></p>
+<div id=s0><button onclick="show('s1')">কানেক্টিং</button></div>
+<div id=s1 hidden><button onclick="show('s2')">জয়েন</button><br><button onclick="enter('create')">ক্রিয়েট</button></div>
 <div id=s2 hidden><input id=code inputmode=numeric maxlength=6 placeholder="৬ ডিজিট"><button onclick="enter('join')">Connect</button></div>
 <div id=main hidden><p id=st></p>
-<button onclick="A.start()">Start 🐱</button><button onclick="A.stop()">Stop</button>
-<div><button onclick="mood('happy')">😊 Happy</button><button onclick="mood('sad')">😢 Sad</button><button onclick="mood('angry')">😠 রাগ</button></div>
-<div id=em></div>
-<details><summary>🎀 সাজান</summary><select id=pet onchange=style_()></select><select id=glow onchange=style_()><option value="#ff8fb1">গোলাপি<option value="#b28dff">বেগুনি<option value="#7fd8ff">নীল<option value="#ffd36b">সোনালি</select><br>সাইজ <input type=range id=size min=30 max=90 value=48 onchange=style_()><br>দৃশ্যমান % <input type=range id=alpha min=20 max=100 value=100 onchange=style_()></details>
-<div id=list></div>
-<input id=t placeholder="💌 Letter / Reply লিখুন"><button onclick="if(t.value.trim()){send('text',t.value);t.value=''}">Send 🕊️</button><br>
-<input type=file id=file accept="image/*,video/mp4,video/webm" onchange="up(this.files[0])"><button id=mic>🎤 চেপে ধরে বলুন</button></div>
+<button onclick="A.start()">স্টার্ট</button><button onclick="A.stop()">বন্ধ</button>
+<div id=moods></div>
+<div><span id=em></span><button onclick="more()">More</button><div id=more hidden><input id=any placeholder="কিবোর্ডের যেকোনো ইমোজি"><button onclick="if(any.value){send('emoji',any.value.slice(0,16));any.value=''}">পাঠান</button><div id=grid></div></div></div>
+<details><summary>সাজান</summary><select id=pet onchange=style_()></select><select id=acc onchange=style_()><option value="">সাজ নেই<option>🎀<option>👑<option>🌸<option>🎩<option>🕶️</select><select id=glow onchange=style_()><option value="#ff8fb1">গোলাপি<option value="#b28dff">বেগুনি<option value="#7fd8ff">নীল<option value="#ffd36b">সোনালি</select><br>সাইজ <input type=range id=size min=30 max=90 value=48 onchange=style_()><br>দৃশ্যমান % <input type=range id=alpha min=20 max=100 value=100 onchange=style_()></details>
+<div><button onclick="jar=!jar;sig='';this.classList.toggle('on')">Memory Jar ও লকড চিঠি</button><div id=list></div></div>
+<select id=lock><option value=0>এখনই খুলবে<option value=1>১ ঘণ্টা পর<option value=24>১ দিন পর<option value=168>৭ দিন পর</select><input id=t placeholder="Letter / Reply লিখুন"><button onclick="if(t.value.trim()){send('text',t.value,+lock.value);t.value='';fly('✉')}">Send</button><br>
+<input type=file id=file accept="image/*,video/mp4,video/webm" onchange="up(this.files[0])"><button id=mic>চেপে ধরে বলুন</button></div>
 <script>
 const $=id=>document.getElementById(id),A=window.LoveApp||{start(){},stop(){},login(){},style(){}};
 let S=JSON.parse(localStorage.love||'null'),sig='',ac;
-for(let k=0;k<12;k++)document.body.insertAdjacentHTML('beforeend',`<i style="left:${k*8.5}%;animation-delay:${k*1.3%9}s">💖</i>`);
+for(let k=0;k<12;k++)document.body.insertAdjacentHTML('beforeend',`<i style="left:${k*8.5}%;animation-delay:${k*1.3%9}s">♥</i>`);
 function show(x){for(const i of['s0','s1','s2','main'])$(i).hidden=i!==x}
 const head=()=>S?{'X-Room':S.code,'X-Key':S.key}:{};
 async function api(op,b){const r=await fetch('/love/'+op,{method:'POST',headers:{'Content-Type':'application/json',...head()},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok){if(r.status==401){localStorage.removeItem('love');S=null;show('s0')}throw alert(j.error)}return j}
 async function enter(op){S=null;const j=await api(op,{code:$('code').value});S={code:j.code,key:j.key};localStorage.love=JSON.stringify(S);begin()}
 function begin(){show('main');A.login(S.code,S.key);sync()}
-function draw(d){$('note').textContent=d.notice;const p=d.points,h={happy:'😺 খুশি',sad:'😿 মন খারাপ',angry:'😾 রাগ করেছে'};
-$('st').textContent=`রুম কোড: ${S.code} · ${d.joined?(d.online?'🟢 অনলাইনে':'⚪ অফলাইনে'):'সঙ্গীর অপেক্ষা…'} · ${h[d.mood]} · ⭐${p}`;
+function draw(d){$('note').textContent=d.notice;const p=d.points,h=MOODS;document.body.className=d.theme;musicOn=d.music;
+$('st').textContent=`রুম কোড: ${S.code} · ${d.joined?(d.online?'● অনলাইনে':'○ অফলাইনে'):'সঙ্গীর অপেক্ষা…'} · ${h[d.mood]} · ✦ ${p} · ধারা ${d.streak} দিন`;
 const pets=['🐱','🐈','🐰','🐼','🧸','🦄'],v=$('pet').value;if($('pet').dataset.p!=p){$('pet').dataset.p=p;$('pet').innerHTML=pets.map((e,i)=>`<option value="${e}" ${p<i*25?'disabled':''}>${e}${p<i*25?' 🔒'+i*25:''}`).join('');$('pet').value=v||localStorage.pet||'🐱'}
 const n=JSON.stringify([d.msg,d.seen]);if(n==sig)return;sig=n;$('list').textContent='';
-for(const m of d.msg){const e=document.createElement('div');e.className='m'+(m.me?' me':'');const media=['img','video','audio'].includes(m.type);const c=document.createElement(media?m.type:'div');if(media){c.src='/love/file/'+encodeURIComponent(m.text);c.controls=true}else c.textContent=m.text;
-const s=document.createElement('small');s.textContent=m.me?(d.seen>=m.id?'✓✓ দেখেছে':'✓ পাঠানো হয়েছে'):'';e.append(c,s);
+for(const m of d.msg.filter(m=>!jar||m.star||m.text.startsWith("🔒"))){const e=document.createElement('div');e.className='m'+(m.me?' me':'');const media=['img','video','audio'].includes(m.type);const c=document.createElement(media?m.type:'div');if(media){c.src='/love/file/'+encodeURIComponent(m.text);c.controls=true}else c.textContent=m.text;
+const s=document.createElement('small');s.textContent=m.me?(d.seen>=m.id?'♥ খুলে দেখেছে':'✉ এখনো খোলেনি'):'';e.append(c,s);
 const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;e.append(b)};btn(m.star?'★ সেভ':'☆',()=>api('star',{id:m.id}).then(draw));
-if(m.me)btn('🗑',()=>api('delete',{id:m.id}).then(draw));else btn('Reply',()=>$('t').focus());$('list').append(e)}}
+if(m.me)btn('মুছুন',()=>api('delete',{id:m.id}).then(draw));else btn('Reply',()=>$('t').focus());$('list').append(e)}}
 async function sync(){if(!S)return;const d=await api('sync');draw(d);if(d.unread&&!document.hidden)api('seen')}
-const send=(type,text)=>api('send',{type,text}).then(draw),mood=m=>api('mood',{mood:m});
-for(const e of['❤️','🥰','😘','🤗','🌹','🫂']){const b=document.createElement('button');b.textContent=e;b.onclick=()=>send('emoji',e);$('em').append(b)}
+const send=(type,text,lock)=>api('send',{type,text,lock}).then(draw),mood=m=>api('mood',{mood:m});
+for(const e of['❤️','🥰','😘','🤗','🌹','🫂']){const b=document.createElement('button');b.textContent=e;b.onclick=()=>{send('emoji',e);fly(e)};$('em').append(b)}
+const MOODS={happy:'Happy',sad:'Sad',angry:'রাগ',miss:'Miss You',sleepy:'Sleepy',busy:'Busy',hungry:'Hungry'};let jar=false,musicOn=true;
+for(const k in MOODS){const b=document.createElement('button');b.textContent=MOODS[k];b.onclick=()=>{mood(k);for(const x of $('moods').children)x.classList.toggle('on',x===b)};$('moods').append(b)}
+function fly(e){const s=document.createElement('span');s.className='fly';s.textContent=e;document.body.append(s);setTimeout(()=>s.remove(),1000)}
+function more(){$('more').hidden=!$('more').hidden;const g=$('grid');if(g.children.length)return;const all=[],re=/\p{Emoji_Presentation}/u;
+for(let c=0x231a;c<0x1fb00;c++){const e=String.fromCodePoint(c);if(re.test(e)&&!(c>=0x1f1e6&&c<=0x1f1ff))all.push(e)}
+all.push(...'❤️ ☺️ ✌️ ☝️ ❣️ ✨ ❤️‍🔥 ❤️‍🩹 👩‍❤️‍👨 💑 👨‍👩‍👧 🕊️ ☀️ ☁️ ❄️ ✈️'.split(' '));
+const n=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'}),A_='ABCDEFGHIJKLMNOPQRSTUVWXYZ';for(const a of A_)for(const b of A_)if(n.of(a+b))all.push(String.fromCodePoint(127397+a.charCodeAt(0),127397+b.charCodeAt(0)));
+for(const e of all){const b=document.createElement('button');b.textContent=e;b.onclick=()=>{send('emoji',e);fly(e)};g.append(b)}}
 async function up(f){if(!f)return;const d=new FormData();d.append('f',f);const j=await(await fetch('/love/upload',{method:'POST',headers:head(),body:d})).json();if(!j.ok)return alert(j.error);send(f.type.startsWith('audio')?'audio':f.type.startsWith('video')?'video':'img',j.name)}
 let rec,held;const mic=$('mic');
-mic.onpointerdown=async()=>{held=true;const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!held)return s.getTracks().forEach(t=>t.stop());const c=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>c.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());up(new File(c,'v',{type:rec.mimeType.split(';')[0]}))};rec.start();mic.textContent='🔴 ছাড়লে যাবে'};
-mic.onpointerup=mic.onpointercancel=()=>{held=false;if(rec&&rec.state=='recording')rec.stop();mic.textContent='🎤 চেপে ধরে বলুন'};
-function style_(){localStorage.pet=$('pet').value;A.style($('pet').value||'🐱',$('glow').value,+$('size').value,+$('alpha').value)}
+mic.onpointerdown=async()=>{held=true;const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!held)return s.getTracks().forEach(t=>t.stop());const c=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>c.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());up(new File(c,'v',{type:rec.mimeType.split(';')[0]}))};rec.start();mic.classList.add('rec');mic.textContent='ছাড়লে যাবে'};
+mic.onpointerup=mic.onpointercancel=()=>{held=false;mic.classList.remove('rec');if(rec&&rec.state=='recording')rec.stop();mic.textContent='চেপে ধরে বলুন'};
+function style_(){localStorage.pet=$('pet').value;A.style(($('pet').value||'🐱')+'|'+$('acc').value,$('glow').value,+$('size').value,+$('alpha').value)}
 // soft music: generated notes, starts on first touch, stops in background
-addEventListener('pointerdown',()=>{ac=new AudioContext();let k=0;setInterval(()=>{if(document.hidden||rec?.state=='recording')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=[261.6,329.6,392,493.9,440,392,329.6,293.7][k++%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.linearRampToValueAtTime(0,t+1.6);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.7)},900)},{once:true});
+addEventListener('pointerdown',()=>{ac=new AudioContext();let k=0;setInterval(()=>{if(!musicOn||document.hidden||rec?.state=='recording')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=[261.6,329.6,392,493.9,440,392,329.6,293.7][k++%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.linearRampToValueAtTime(0,t+1.6);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.7)},900)},{once:true});
 S?begin():show('s0');setInterval(()=>sync().catch(()=>{}),1500);
+</script>
+<script>
+const P={heart:'M12 20C3 13 3 5 8 5c2 0 3 1 4 3 1-2 2-3 4-3 5 0 5 8-4 15z',play:'M7 4l13 8-13 8z',stop:'M6 6h12v12H6z',plus:'M12 5v14M5 12h14',send:'M21 3L3 10l7 4 4 7zM10 14l11-11',mic:'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3',jar:'M8 3h8M7 7h10l1 3v9l-2 2H8l-2-2v-9z',
+happy:'M12 3a9 9 0 100 18 9 9 0 000-18M8 14q4 4 8 0M9 9v1M15 9v1',sad:'M12 3a9 9 0 100 18 9 9 0 000-18M8 17q4-4 8 0M9 9v1M15 9v1',angry:'M13 3c1 5 6 6 6 11a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3 2-2 2-5 3-8z',sleepy:'M20 14A8 8 0 1110 4a7 7 0 0010 10z',busy:'M4 8h16v11H4zM9 8V5h6v3',hungry:'M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-4 3-4 9 0 11'};
+P.miss=P.heart;
+function ico(b,k){if(b)b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`)}
+const q=x=>document.querySelector(x);
+ico(q('#s0 button'),'heart');ico(q('[onclick="A.start()"]'),'play');ico(q('[onclick="A.stop()"]'),'stop');ico(q('[onclick="more()"]'),'plus');ico(q('[onclick^="jar"]'),'jar');ico(q('[onclick^="if(t."]'),'send');ico($('mic'),'mic');
+Object.keys(MOODS).forEach((k,n)=>ico($('moods').children[n],k));
+// the recorder rewrites the mic label, so put the icon back
+new MutationObserver(()=>{if(!$('mic').querySelector('svg'))ico($('mic'),'mic')}).observe($('mic'),{childList:true});
 </script>

@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.mhx.loveyou'
+    compileSdk 34
+    signingConfigs {
+        debug { storeFile file('mhx.keystore'); storePassword 'mhxupdate'; keyAlias 'mhx'; keyPassword 'mhxupdate' }
+    }
+    defaultConfig {
+        applicationId "com.mhx.loveyou"
+        minSdk 26
+        targetSdk 34
+        versionCode 2
+        versionName "2.0"
+    }
+    buildTypes {
+        // same fixed key as the other MHX apps, so every new APK installs over the old one
+        release { minifyEnabled false; shrinkResources false; signingConfig signingConfigs.debug }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+

@@ -1269,8 +1269,11 @@ t.onclick=()=>openPg('cheat');
 $('#rf').addEventListener('click',()=>{if(!s.hidden)load().catch(toast)});
 })();
 </script>
-<button onclick="love({})" style="position:fixed;right:12px;bottom:12px;z-index:99999;background:#8e2450;color:#fff;border:0;border-radius:24px;padding:12px 16px">❤ Admin Love You</button>
-<script>async function love(b){try{const d=await api('love',b);
-const c=prompt('রুম (কোড: মানুষ / মেসেজ / পয়েন্ট)\n'+d.rooms.map(r=>r.code+': '+r.people+' / '+r.messages+' / '+r.points).join('\n')+'\n\nলিখুন: n আপনার ঘোষণা  (সবার অ্যাপে দেখাবে)\nঅথবা: x 123456  (রুম বন্ধ)');
-if(c&&c.startsWith('n '))love({notice:c.slice(2)});else if(c&&c.startsWith('x '))love({close:c.slice(2).trim()})}catch(e){alert(e)}}</script>
+<button onclick="lv.hidden=!lv.hidden;love({})" style="position:fixed;right:12px;bottom:12px;z-index:99999;background:#8e2450;color:#fff;border:0;border-radius:24px;padding:12px">❤ LOVE YOU ADMIN</button>
+<div id="lv" hidden style="position:fixed;inset:5% 5% 70px;overflow:auto;z-index:99998;background:#2a0718;color:#ffe9dc;border:1px solid #e8c38a;border-radius:18px;padding:14px">
+<pre id="lvo"></pre><input id="lvc" placeholder="রুম কোড"><input id="lvv" placeholder="ঘণ্টা / স্টার সংখ্যা"><input id="lvt" placeholder="ব্যানার / চিঠি"><br>
+<button onclick="love({notice:lvt.value})">📢 ব্যানার পাঠান</button><button onclick="la('stars')">⭐ স্টার দিন</button><button onclick="la('schedule')">⏰ লকড চিঠি</button><button onclick="la('unlock')">🔓 সব আনলক</button><button onclick="la('close')">✖ রুম বন্ধ</button><button onclick="la('music')">🎵 মিউজিক অন/অফ</button><button onclick="la('clean')">🧹 মিডিয়া পরিষ্কার</button><button onclick="la('reset')">♻ বিড়াল রিসেট</button>
+<button onclick="love({do:'theme',value:'plum'})">Plum</button><button onclick="love({do:'theme',value:'noir'})">Noir</button><button onclick="love({do:'theme',value:'rose'})">Rose</button></div>
+<script>const la=a=>love({do:a,code:lvc.value.trim(),value:lvv.value,text:lvt.value});
+async function love(b){try{const d=await api('love',b);lvo.textContent='মিডিয়া: '+d.mb+' MB\nব্যানার: '+d.notice+'\n'+d.rooms.map(r=>r.code+' · '+r.people+' জন · অনলাইন '+r.online+' · মেসেজ '+r.messages+' · ⭐'+r.points).join('\n')}catch(e){alert(e)}}</script>
 </body></html>

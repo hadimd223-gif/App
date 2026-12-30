@@ -5880,9 +5880,12 @@ def love_api(op):
         other=next((v for k,v in r["m"].items() if k!=mine),None)
         if op=="send":
             r["n"]+=1; r["points"]+=1
-            r["msg"].append({"id":r["n"],"by":mine,"type":str(j.get("type","text"))[:6],"text":str(j.get("text",""))[:4000],"star":False})
+            day=int((time.time()+21600)//86400)
+            if r.get("day")!=day: r["streak"]=r.get("streak",0)+1 if r.get("day")==day-1 else 1; r["day"]=day
+            r["msg"].append({"id":r["n"],"by":mine,"type":str(j.get("type","text"))[:6],"text":str(j.get("text",""))[:4000],"star":False,"unlock":time.time()+min(max(float(j.get("lock",0) or 0),0),8760)*3600})
             for x in [x for x in r["msg"][:-300] if not x["star"]]: r["msg"].remove(x)
-        elif op=="mood" and j.get("mood") in ("happy","sad","angry"): me["mood"]=j["mood"]
+        elif op=="mood" and j.get("mood") in ("happy","sad","angry","miss","sleepy","busy","hungry"): me["mood"]=j["mood"]
+        elif op=="pet": r["pet"]=r.get("pet",0)+1; me["pets"]=me.get("pets",0)+1
         elif op=="seen": me["seen"]=r["n"]
         elif op in ("star","delete"):
             for x in list(r["msg"]):
@@ -5896,7 +5899,9 @@ def love_api(op):
             seen=other["seen"] if other else 0,last=r["n"],
             unread=sum(1 for x in r["msg"] if x["id"]>me["seen"] and x["by"]!=mine),
             emoji=[[x["id"],x["text"]] for x in r["msg"] if x["type"]=="emoji" and x["by"]!=mine and x["id"]>after],
-            msg=[dict(x,by=None,me=x["by"]==mine) for x in r["msg"]])
+            streak=r.get("streak",0) if r.get("day",0)>=int((time.time()+21600)//86400)-1 else 0,
+            petted=other.get("pets",0) if other else 0,theme=d.get("theme","plum"),music=d.get("music",True),reset=d.get("reset",0),
+            msg=[dict(x,by=None,me=x["by"]==mine,**({"text":"🔒 "+time.strftime("%d/%m %H:%M",time.gmtime(x["unlock"]+21600))+" এ খুলবে","type":"text"} if x["by"]!=mine and x.get("unlock",0)>time.time() else {})) for x in r["msg"]])
 
 L_TYPES={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","audio/webm":"weba","audio/mp4":"m4a"}
 @app.post("/love/upload")
@@ -5923,9 +5928,24 @@ def love_admin():          # counts only: admin can never read the couple's mess
     with love_lock:
         d=l_load()
         if "notice" in j: d["notice"]=str(j["notice"])[:300]
-        if j.get("close"): d["rooms"].pop(str(j["close"]),None)
+        a=j.get("do"); r=d["rooms"].get(str(j.get("code","")))
+        if a=="close": d["rooms"].pop(str(j.get("code","")),None)
+        if a=="stars" and r: r["points"]+=max(min(int(j.get("value") or 0),10000),-10000)
+        if a=="unlock" and r:
+            for x in r["msg"]: x["unlock"]=0
+        if a=="schedule" and r:
+            r["n"]+=1; r["msg"].append({"id":r["n"],"by":"admin","type":"text","text":str(j.get("text",""))[:4000],"star":False,"unlock":time.time()+min(max(float(j.get("value") or 0),0),8760)*3600})
+        if a=="theme" and j.get("value") in ("plum","noir","rose"): d["theme"]=j["value"]
+        if a=="music": d["music"]=not d.get("music",True)
+        if a=="reset": d["reset"]=int(time.time())
+        if a=="clean":
+            used={x["text"] for q in d["rooms"].values() for x in q["msg"]}
+            for n in os.listdir(LOVE_DIR):
+                p=os.path.join(LOVE_DIR,n)
+                if n.rsplit(".",1)[-1] in L_TYPES.values() and n not in used and time.time()-os.path.getmtime(p)>3600: os.remove(p)
         l_save(d)
-    return jsonify(ok=True,notice=d["notice"],rooms=[{"code":c,"people":len(r["m"]),"messages":r["n"],"points":r["points"]} for c,r in d["rooms"].items()])
+    mb=round(sum(e.stat().st_size for e in os.scandir(LOVE_DIR))/1048576,1)
+    return jsonify(ok=True,mb=mb,notice=d["notice"],rooms=[{"code":c,"people":len(r["m"]),"messages":r["n"],"points":r["points"],"online":sum(time.time()-m["at"]<12 for m in r["m"].values())} for c,r in d["rooms"].items()])
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("SERVER_PORT") or os.environ.get("PORT") or 8000))
