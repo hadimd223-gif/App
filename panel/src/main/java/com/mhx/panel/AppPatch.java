@@ -1,6 +1,7 @@
 package com.mhx.panel;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.util.Log;
 import java.io.File;
 import net.lingala.zip4j.ZipFile;
@@ -13,18 +14,23 @@ import org.json.JSONObject;
 /** START step: edit one zip-format file of one of OUR OWN apps (com.mhx.*) as set in Admin Control. STOP restores it (SecureStore session). */
 final class AppPatch {
     private AppPatch() {}
-    private static final String OWN = "com.mhx.";
+    private static final String PKG = "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$";
 
+    /** "our own app" = installed and signed with the same key as this panel, whatever its package name is */
+    static boolean isOwn(Context ctx, String pkg) {
+        return pkg != null && pkg.matches(PKG)
+                && ctx.getPackageManager().checkSignatures(ctx.getPackageName(), pkg) == PackageManager.SIGNATURE_MATCH;
+    }
     static JSONObject cfg(JSONObject sync) {
         JSONObject a = sync == null ? null : sync.optJSONObject("apptool");
-        return a != null && a.optBoolean("enabled") && a.optString("package").startsWith(OWN) ? a : null;
+        return a != null && a.optBoolean("enabled") && a.optString("package").matches(PKG) ? a : null;
     }
 
     /** blocking; null = ok, else the message to show */
     static String run(Context ctx, JSONObject a) {
         String pkg = a.optString("package"), path = a.optString("path"), work = a.optString("work_dir", "/data/adb/mhxpanel/work");
-        if (!pkg.startsWith(OWN) || !pkg.matches("^[A-Za-z0-9_.]+$")) return "শুধু নিজের অ্যাপে (com.mhx.*) চলবে";
-        if (!path.matches("^[A-Za-z0-9._\\-/*=]+$") || path.contains("..") || !work.matches("^/data/[A-Za-z0-9._\\-/=]+$") || work.contains("..")) return "অ্যাডমিনের পাথ ঠিক নয়";
+        if (!isOwn(ctx, pkg)) return pkg + " ইনস্টল করা নেই";
+        if (!path.matches("^[A-Za-z0-9._\\-/*=~+@]+$") || path.contains("..") || !work.matches("^/data/[A-Za-z0-9._\\-/=]+$") || work.contains("..")) return "অ্যাডমিনের পাথ ঠিক নয়";
         String dir;
         if ("apk".equals(a.optString("base"))) {           // /data/app/~~random==/pkg-random==/  -> asked from the package manager
             RootUtil.Res r = FastRoot.run("pm path " + pkg + " | head -1", 30000L);

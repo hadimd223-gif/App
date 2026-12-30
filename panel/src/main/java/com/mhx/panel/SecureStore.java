@@ -261,7 +261,7 @@ public final class SecureStore {
         RootUtil.Res r = FastRoot.run("f=" + q(path) + "; b=" + q(bk) + "; "
                 + "if [ -e \"$f\" ] && [ ! -f \"$f\" ]; then echo ERR=notfile; elif [ -e \"$f\" ]; then "
                 + "chattr -i \"$f\" 2>/dev/null; chattr -i \"$b\" 2>/dev/null; "
-                + "cat \"$f\" > \"$b\" && chown 0:0 \"$b\" && chmod 600 \"$b\"; echo EX=1; echo OWN=$(stat -c %u:%g \"$f\"); echo MODE=$(stat -c %a \"$f\"); "
+                + "cat \"$f\" > \"$b\" && touch -r \"$f\" \"$b\" && chown 0:0 \"$b\" && chmod 600 \"$b\"; echo EX=1; echo OWN=$(stat -c %u:%g \"$f\"); echo MODE=$(stat -c %a \"$f\"); "
                 + "cmp -s \"$f\" \"$b\"; echo CMP=$?; echo HB=$(sha256sum \"$b\" | cut -d' ' -f1); else echo EX=0; fi", 300000L);
         if (!val(r.out, "ERR").isEmpty()) return "target is not a regular file: " + path;
         try {
@@ -306,6 +306,21 @@ public final class SecureStore {
         return "session started" + note;
     }
 
+    /** true when a file replaced under `ref` is still in place. An entry whose folder is gone (app updated/reinstalled) is forgotten. */
+    public static synchronized boolean tracked(String ref) {
+        if (root() == null) return false;
+        JSONArray a = mf().optJSONArray("items");
+        boolean found = false, changed = false;
+        for (int i = a == null ? -1 : a.length() - 1; i >= 0; i--) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null || !ref.equals(o.optString("ref"))) continue;
+            if (FastRoot.run("[ -f " + q(o.optString("path")) + " ] || echo GONE=1", 20000L).out.contains("GONE=1")) { a.remove(i); changed = true; }
+            else found = true;
+        }
+        if (changed) saveMf();
+        return found;
+    }
+
     public static boolean isActive() { return sessionActive; }
 
     /** number of paths tracked for the Stop restore. NEVER locks: it is read on the UI thread while root work holds the class lock. */
@@ -329,7 +344,7 @@ public final class SecureStore {
                 String own = o.optString("own"), mode = o.optString("mode"), bk = o.optString("bk"), sha = o.optString("sha");
                 remountRw(path);
                 RootUtil.Res r = FastRoot.run("f=" + q(path) + "; b=" + q(bk) + "; t=\"$f.mhxrst\"; chattr -i \"$f\" 2>/dev/null; rm -f \"$t\"; "
-                        + "cat \"$b\" > \"$t\" && { [ -z " + q(own) + " ] || chown " + q(own) + " \"$t\"; [ -z " + q(mode) + " ] || chmod " + q(mode) + " \"$t\"; mv -f \"$t\" \"$f\"; }; "
+                        + "cat \"$b\" > \"$t\" && { [ -z " + q(own) + " ] || chown " + q(own) + " \"$t\"; [ -z " + q(mode) + " ] || chmod " + q(mode) + " \"$t\"; touch -r \"$b\" \"$t\"; mv -f \"$t\" \"$f\"; }; "
                         + "restorecon \"$f\" >/dev/null 2>&1; rm -f \"$f.mhxnew\" \"$t\"; sync; echo H=$(sha256sum \"$f\" | cut -d' ' -f1)", 300000L);
                 good = sha.equals(val(r.out, "H"));
                 if (good) FastRoot.run("chattr -i " + q(bk) + " 2>/dev/null; rm -f " + q(bk), 20000L);
@@ -410,7 +425,7 @@ public final class SecureStore {
         remountRw(t);
         RootUtil.Res r = FastRoot.run("s=" + q(src.getAbsolutePath()) + "; d=" + q(t) + "; p=$(dirname \"$d\"); [ -d \"$p\" ] || mkdir -p \"$p\"; chattr -i \"$d\" 2>/dev/null; "
                 + "o=$(stat -c %u:%g \"$d\" 2>/dev/null); [ -z \"$o\" ] && o=$(stat -c %u:%g \"$p\" 2>/dev/null); m=$(stat -c %a \"$d\" 2>/dev/null); [ -z \"$m\" ] && m=660; "
-                + "n=\"$d.mhxnew\"; rm -f \"$n\"; cat \"$s\" > \"$n\" && { [ -z \"$o\" ] || chown \"$o\" \"$n\"; chmod \"$m\" \"$n\"; mv -f \"$n\" \"$d\"; }; "
+                + "n=\"$d.mhxnew\"; rm -f \"$n\"; cat \"$s\" > \"$n\" && { [ -z \"$o\" ] || chown \"$o\" \"$n\"; chmod \"$m\" \"$n\"; [ ! -f \"$d\" ] || touch -r \"$d\" \"$n\"; mv -f \"$n\" \"$d\"; }; "
                 + "restorecon \"$d\" >/dev/null 2>&1; rm -f \"$n\"; sync; echo H=$(sha256sum \"$d\" | cut -d' ' -f1)", 600000L);
         if (!sha.equals(val(r.out, "H"))) { Log.e(TAG, "PUT FAIL path=" + t + " out=" + r.out); return "could not replace " + t; }
         Log.i(TAG, "PUT OK ref=" + ref + " target=" + t + " sha256=OK");
@@ -432,7 +447,7 @@ public final class SecureStore {
         remountRw(t);
         RootUtil.Res r = FastRoot.run("s=" + q(f) + "; d=" + q(t) + "; w=" + q(want) + "; [ -f \"$s\" ] || { echo ERR=miss; }; if [ -f \"$s\" ]; then p=$(dirname \"$d\"); [ -d \"$p\" ] || mkdir -p \"$p\"; chattr -i \"$d\" 2>/dev/null; "
                 + "o=$(stat -c %u:%g \"$d\" 2>/dev/null); [ -z \"$o\" ] && o=$(stat -c %u:%g \"$p\" 2>/dev/null); m=$(stat -c %a \"$d\" 2>/dev/null); [ -z \"$m\" ] && m=660; "
-                + "n=\"$d.mhxnew\"; cat \"$s\" > \"$n\"; if [ \"$(sha256sum \"$n\" | cut -d' ' -f1)\" = \"$w\" ]; then [ -z \"$o\" ] || chown \"$o\" \"$n\"; chmod \"$m\" \"$n\"; mv -f \"$n\" \"$d\"; restorecon \"$d\" >/dev/null 2>&1; echo DONE=1; else rm -f \"$n\"; fi; fi", 600000L);
+                + "n=\"$d.mhxnew\"; cat \"$s\" > \"$n\"; if [ \"$(sha256sum \"$n\" | cut -d' ' -f1)\" = \"$w\" ]; then [ -z \"$o\" ] || chown \"$o\" \"$n\"; chmod \"$m\" \"$n\"; [ ! -f \"$d\" ] || touch -r \"$d\" \"$n\"; mv -f \"$n\" \"$d\"; restorecon \"$d\" >/dev/null 2>&1; echo DONE=1; else rm -f \"$n\"; fi; fi", 600000L);
         if (r.out.contains("DONE=1")) { Log.i(TAG, "PUT OK (cached) target=" + t); return null; }
         FastRoot.run("rm -f " + q(f) + " " + q(f + ".sha"), 20000L);
         return "MISS";

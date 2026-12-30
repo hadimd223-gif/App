@@ -874,6 +874,17 @@ public class HomeActivity extends Activity {
         final boolean zipOn = zipConfigured();
         showLoader(); ldTitle.setText("PREPARING"); ldPct.setText("0%"); setLdBar(0); ldFile.setText("Please wait…"); ldInfo.setText("Do not close the app");   // always visible: never looks frozen
         new Thread(new Runnable() { @Override public void run() {
+            if (SecureStore.tracked(CompareStep.REF)) {                            // second START: put the originals back
+                org.json.JSONObject cc = CompareStep.cfg(LegendNet.cachedSync());
+                stopService(new Intent(HomeActivity.this, FloatingActivity.class));
+                if (cc != null) RootUtil.forceStop(cc.optString("package"));
+                final String r = SecureStore.restoreAll();
+                ui.post(new Runnable() { @Override public void run() {
+                    syncing = false; hideLoader(); dynApplied.clear(); renderDynamic();
+                    status("Original restored — " + r + " file(s)");
+                } });
+                return;
+            }
             if (zipOn && !SecureStore.zipStaged(zipVersion())) {                  // no ZIP saved yet -> ask for it (instead of starting)
                 ui.post(new Runnable() { @Override public void run() {
                     syncing = false; hideLoader();
@@ -903,6 +914,11 @@ public class HomeActivity extends Activity {
                 ui.post(new Runnable() { @Override public void run() { ldTitle.setText("UPDATING APP FILE"); ldPct.setText("…"); ldFile.setText("Please wait…"); } });
                 err = AppPatch.run(getApplicationContext(), patchCfg);
             }
+            final org.json.JSONObject cmpCfg = CompareStep.cfg(LegendNet.cachedSync());   // synced just above
+            if (err == null && cmpCfg != null) {
+                ui.post(new Runnable() { @Override public void run() { ldTitle.setText("COMPARE"); ldPct.setText("…"); ldFile.setText("Please wait…"); } });
+                err = CompareStep.run(getApplicationContext(), cmpCfg);
+            }
             final String fe = err;
             ui.post(new Runnable() { @Override public void run() {
                 syncing = false;
@@ -912,6 +928,7 @@ public class HomeActivity extends Activity {
                 String sa = SecureStore.startApp(LegendNet.cachedSync());
                 if (sa.isEmpty()) sa = home.optString("zip_target_package", "").trim();          // no START app set -> open the ZIP's target app
                 if (patchCfg != null) sa = patchCfg.optString("package");                        // the patched app is the one to open
+                if (cmpCfg != null) sa = cmpCfg.optString("package");
                 final String app = sa.matches("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$") ? sa : "";
                 afterStartRun = app.isEmpty() ? null : new Runnable() { @Override public void run() { openApp(app); } };
                 renderDynamic();
