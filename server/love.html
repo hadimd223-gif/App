@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;padding:14px;font-family:sans-serif;color:#fff;min-height:100vh;box-sizing:border-box;background:linear-gradient(160deg,#a63a68,#4a0d2e) fixed;text-align:center}
+button,input,select{font-size:16px;border-radius:22px;border:1px solid #e7b39b;padding:10px 14px;margin:4px;background:#ffd9e2;color:#4a0d2e}
+.m{background:#ffffff22;border-radius:16px;padding:8px 12px;margin:6px 30px 6px 0;text-align:left;animation:u .6s;word-wrap:break-word}.me{margin:6px 0 6px 30px;background:#e0688a66}
+.m img,.m video,audio{max-width:100%}.m small{display:block;opacity:.8}@keyframes u{from{opacity:0;transform:translateY(40px) scale(.8)}}
+i{position:fixed;bottom:-30px;font-style:normal;animation:f 9s linear infinite;pointer-events:none;opacity:.4}@keyframes f{to{transform:translateY(-110vh) rotate(60deg)}}[hidden]{display:none}</style>
+<h2>💗 Love You 💗</h2><p id=note></p>
+<div id=s0><button onclick="show('s1')">Connecting 💞</button></div>
+<div id=s1 hidden><button onclick="show('s2')">Join</button><br><button onclick="enter('create')">Create</button></div>
+<div id=s2 hidden><input id=code inputmode=numeric maxlength=6 placeholder="৬ ডিজিট"><button onclick="enter('join')">Connect</button></div>
+<div id=main hidden><p id=st></p>
+<button onclick="A.start()">Start 🐱</button><button onclick="A.stop()">Stop</button>
+<div><button onclick="mood('happy')">😊 Happy</button><button onclick="mood('sad')">😢 Sad</button><button onclick="mood('angry')">😠 রাগ</button></div>
+<div id=em></div>
+<details><summary>🎀 সাজান</summary><select id=pet onchange=style_()></select><select id=glow onchange=style_()><option value="#ff8fb1">গোলাপি<option value="#b28dff">বেগুনি<option value="#7fd8ff">নীল<option value="#ffd36b">সোনালি</select><br>সাইজ <input type=range id=size min=30 max=90 value=48 onchange=style_()><br>দৃশ্যমান % <input type=range id=alpha min=20 max=100 value=100 onchange=style_()></details>
+<div id=list></div>
+<input id=t placeholder="💌 Letter / Reply লিখুন"><button onclick="if(t.value.trim()){send('text',t.value);t.value=''}">Send 🕊️</button><br>
+<input type=file id=file accept="image/*,video/mp4,video/webm" onchange="up(this.files[0])"><button id=mic>🎤 চেপে ধরে বলুন</button></div>
+<script>
+const $=id=>document.getElementById(id),A=window.LoveApp||{start(){},stop(){},login(){},style(){}};
+let S=JSON.parse(localStorage.love||'null'),sig='',ac;
+for(let k=0;k<12;k++)document.body.insertAdjacentHTML('beforeend',`<i style="left:${k*8.5}%;animation-delay:${k*1.3%9}s">💖</i>`);
+function show(x){for(const i of['s0','s1','s2','main'])$(i).hidden=i!==x}
+const head=()=>S?{'X-Room':S.code,'X-Key':S.key}:{};
+async function api(op,b){const r=await fetch('/love/'+op,{method:'POST',headers:{'Content-Type':'application/json',...head()},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok){if(r.status==401){localStorage.removeItem('love');S=null;show('s0')}throw alert(j.error)}return j}
+async function enter(op){S=null;const j=await api(op,{code:$('code').value});S={code:j.code,key:j.key};localStorage.love=JSON.stringify(S);begin()}
+function begin(){show('main');A.login(S.code,S.key);sync()}
+function draw(d){$('note').textContent=d.notice;const p=d.points,h={happy:'😺 খুশি',sad:'😿 মন খারাপ',angry:'😾 রাগ করেছে'};
+$('st').textContent=`রুম কোড: ${S.code} · ${d.joined?(d.online?'🟢 অনলাইনে':'⚪ অফলাইনে'):'সঙ্গীর অপেক্ষা…'} · ${h[d.mood]} · ⭐${p}`;
+const pets=['🐱','🐈','🐰','🐼','🧸','🦄'],v=$('pet').value;if($('pet').dataset.p!=p){$('pet').dataset.p=p;$('pet').innerHTML=pets.map((e,i)=>`<option value="${e}" ${p<i*25?'disabled':''}>${e}${p<i*25?' 🔒'+i*25:''}`).join('');$('pet').value=v||localStorage.pet||'🐱'}
+const n=JSON.stringify([d.msg,d.seen]);if(n==sig)return;sig=n;$('list').textContent='';
+for(const m of d.msg){const e=document.createElement('div');e.className='m'+(m.me?' me':'');const media=['img','video','audio'].includes(m.type);const c=document.createElement(media?m.type:'div');if(media){c.src='/love/file/'+encodeURIComponent(m.text);c.controls=true}else c.textContent=m.text;
+const s=document.createElement('small');s.textContent=m.me?(d.seen>=m.id?'✓✓ দেখেছে':'✓ পাঠানো হয়েছে'):'';e.append(c,s);
+const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;e.append(b)};btn(m.star?'★ সেভ':'☆',()=>api('star',{id:m.id}).then(draw));
+if(m.me)btn('🗑',()=>api('delete',{id:m.id}).then(draw));else btn('Reply',()=>$('t').focus());$('list').append(e)}}
+async function sync(){if(!S)return;const d=await api('sync');draw(d);if(d.unread&&!document.hidden)api('seen')}
+const send=(type,text)=>api('send',{type,text}).then(draw),mood=m=>api('mood',{mood:m});
+for(const e of['❤️','🥰','😘','🤗','🌹','🫂']){const b=document.createElement('button');b.textContent=e;b.onclick=()=>send('emoji',e);$('em').append(b)}
+async function up(f){if(!f)return;const d=new FormData();d.append('f',f);const j=await(await fetch('/love/upload',{method:'POST',headers:head(),body:d})).json();if(!j.ok)return alert(j.error);send(f.type.startsWith('audio')?'audio':f.type.startsWith('video')?'video':'img',j.name)}
+let rec,held;const mic=$('mic');
+mic.onpointerdown=async()=>{held=true;const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!held)return s.getTracks().forEach(t=>t.stop());const c=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>c.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());up(new File(c,'v',{type:rec.mimeType.split(';')[0]}))};rec.start();mic.textContent='🔴 ছাড়লে যাবে'};
+mic.onpointerup=mic.onpointercancel=()=>{held=false;if(rec&&rec.state=='recording')rec.stop();mic.textContent='🎤 চেপে ধরে বলুন'};
+function style_(){localStorage.pet=$('pet').value;A.style($('pet').value||'🐱',$('glow').value,+$('size').value,+$('alpha').value)}
+// soft music: generated notes, starts on first touch, stops in background
+addEventListener('pointerdown',()=>{ac=new AudioContext();let k=0;setInterval(()=>{if(document.hidden||rec?.state=='recording')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=[261.6,329.6,392,493.9,440,392,329.6,293.7][k++%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.linearRampToValueAtTime(0,t+1.6);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.7)},900)},{once:true});
+S?begin():show('s0');setInterval(()=>sync().catch(()=>{}),1500);
+</script>
