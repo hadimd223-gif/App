@@ -15,26 +15,36 @@ button,select,input{background:#ffffff18;color:#ffeee5;border-color:#e8c38a;tran
 header p{margin:-6px 0 16px;letter-spacing:5px;font-size:11px;color:#e8c38a}h2{font:52px 'Great Vibes',cursive;margin:0;background:linear-gradient(100deg,#b98a4e,#fff0cf,#d99b7c,#fff0cf);background-size:250%;-webkit-background-clip:text;color:transparent;animation:sh 6s linear infinite}@keyframes sh{to{background-position:250%}}
 .crest{width:54px;fill:#a8305f;stroke:#f3d29b;stroke-width:.8;filter:drop-shadow(0 0 14px #ff6f9f);animation:beat 1.8s ease-in-out infinite}@keyframes beat{15%{transform:scale(1.12)}}
 i{color:#e8c38a}button{font-family:inherit;font-weight:600;background:linear-gradient(145deg,#7a2450,#3a0b27);border:1px solid #e8c38a99;box-shadow:inset 0 1px #ffffff33,0 4px 12px #0005}
-#s0 button,#main>button:first-of-type{background:linear-gradient(110deg,#c9975b,#ffe7bd,#c9975b);color:#3a0b27;padding:14px 34px}
+#s0 button{background:linear-gradient(110deg,#c9975b,#ffe7bd,#c9975b);color:#3a0b27;padding:14px 34px}
 .on{background:linear-gradient(145deg,#d0567f,#8d2f5c)}button svg{width:17px;height:17px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 input,select{background:#14040d99;padding:12px 16px}#t{width:100%;box-sizing:border-box}input:focus{outline:2px solid #e8c38a}input[type=range]{accent-color:#e8c38a}summary{color:#f3d29b;font-weight:600}
 #em button,#grid button{border-radius:50%}.m{border:1px solid #e8c38a55;border-radius:20px 20px 20px 4px}.me{border-radius:20px 20px 4px 20px}</style>
 <header><svg viewBox="0 0 24 24" class=crest><path d="M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c2 0 3.8 1.2 5 3 1.2-1.8 3-3 5-3 2.8 0 5 2.3 5 5.2 0 3.8-3 7.300-10 12.8z"/></svg><h2>Love You</h2><p>ONLY YOU &amp; ME</p></header><p id=note></p>
-<div id=s0><button onclick="show('s1')">কানেক্টিং</button></div>
-<div id=s1 hidden><button onclick="show('s2')">জয়েন</button><br><button onclick="enter('create')">ক্রিয়েট</button></div>
-<div id=s2 hidden><input id=code inputmode=numeric maxlength=6 placeholder="৬ ডিজিট"><button onclick="enter('join')">Connect</button></div>
-<div id=main hidden><p id=st></p>
-<button onclick="A.start()">স্টার্ট</button><button onclick="A.stop()">বন্ধ</button>
-<div id=moods></div>
-<div><span id=em></span><button onclick="more()">More</button><div id=more hidden><input id=any placeholder="কিবোর্ডের যেকোনো ইমোজি"><button onclick="if(any.value){send('emoji',any.value.slice(0,16));any.value=''}">পাঠান</button><div id=grid></div></div></div>
-<details><summary>সাজান</summary><select id=pet onchange=style_()></select><select id=acc onchange=style_()><option value="">সাজ নেই<option>🎀<option>👑<option>🌸<option>🎩<option>🕶️</select><select id=glow onchange=style_()><option value="#ff8fb1">গোলাপি<option value="#b28dff">বেগুনি<option value="#7fd8ff">নীল<option value="#ffd36b">সোনালি</select><br>সাইজ <input type=range id=size min=30 max=90 value=48 onchange=style_()><br>দৃশ্যমান % <input type=range id=alpha min=20 max=100 value=100 onchange=style_()></details>
-<div><button onclick="jar=!jar;sig='';this.classList.toggle('on')">Memory Jar ও লকড চিঠি</button><div id=list></div></div>
-<select id=lock><option value=0>এখনই খুলবে<option value=1>১ ঘণ্টা পর<option value=24>১ দিন পর<option value=168>৭ দিন পর</select><input id=t placeholder="Letter / Reply লিখুন"><button onclick="if(t.value.trim()){send('text',t.value,+lock.value);t.value='';fly('✉')}">Send</button><br>
-<input type=file id=file accept="image/*,video/mp4,video/webm" onchange="up(this.files[0])"><button id=mic>চেপে ধরে বলুন</button></div>
+<div id=s0><button onclick="show('s1')">Connect</button></div>
+<div id=s1 hidden><button onclick="show('s2')">Join Room</button><br><button onclick="enter('create')">Create Room</button></div>
+<div id=s2 hidden><input id=code inputmode=numeric maxlength=6 placeholder="6-digit code"><button onclick="enter('join')">Connect</button></div>
+<style>*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}
+.g2,.g3,#em{display:grid;gap:8px;grid-template-columns:1fr 1fr}.g3,#em{grid-template-columns:repeat(3,1fr)}.g2 button,.g3 button,#em button{margin:0;width:100%}
+.wide,#main input#t,.file{display:block;width:100%;box-sizing:border-box;margin:8px 0}#em button{border-radius:22px;font-size:22px}
+.file{border:1px solid #e8c38a99;border-radius:22px;padding:11px;font-weight:600;background:linear-gradient(145deg,#7a2450,#3a0b27)}
+#main .gold,#copy{background:linear-gradient(110deg,#c9975b,#ffe7bd,#c9975b);color:#3a0b27}#moods .on{background:linear-gradient(145deg,#d0567f,#8d2f5c)}</style>
+<div id=main hidden>
+<div><p id=st></p><button id=copy class=wide>Copy Room Code</button></div>
+<div class=g2><button onclick="A.start()" class=gold>Start</button><button onclick="A.stop()">Stop</button></div>
+<div id=moods class=g3></div>
+<div><div id=em></div><button onclick="more()" class=wide>More</button><div id=more hidden><input id=any class=wide placeholder="Any emoji"><button class=wide onclick="if(any.value){send('emoji',any.value.slice(0,16));any.value=''}">Send Emoji</button><div id=grid></div></div></div>
+<div><input id=t placeholder="Write a letter or reply"><select id=lock class=wide><option value=0>Open now<option value=1>After 1 hour<option value=24>After 1 day<option value=168>After 7 days</select>
+<div class=g2><button onclick="if(t.value.trim()){send('text',t.value,+lock.value);t.value='';fly('✉')}">Send</button><button id=mic>Hold to Talk</button></div>
+<label class=file>Photo / Video<input type=file id=file hidden accept="image/*,video/mp4,video/webm" onchange="up(this.files[0]);this.value=''"></label></div>
+<div><button class=wide onclick="jar=!jar;sig='';this.classList.toggle('on')">Memory Jar &amp; Locked Letters</button><div id=list></div></div>
+<details><summary>Customize</summary><select id=pet class=wide onchange=style_()></select><select id=acc class=wide onchange=style_()><option value="">No accessory<option>🎀<option>👑<option>🌸<option>🎩<option>🕶️</select><select id=glow class=wide onchange=style_()><option value="#ff8fb1">Pink<option value="#b28dff">Purple<option value="#7fd8ff">Blue<option value="#ffd36b">Gold</select>Size <input type=range id=size class=wide min=30 max=90 value=48 onchange=style_()>Visibility % <input type=range id=alpha class=wide min=20 max=100 value=100 onchange=style_()></details>
+</div>
 <script>
-const $=id=>document.getElementById(id),A=window.LoveApp||{start(){},stop(){},login(){},style(){}};
+const $=id=>document.getElementById(id),A=window.LoveApp||{start(){},stop(){},login(){},style(){},copy(t){navigator.clipboard.writeText(t)}};
 let S=JSON.parse(localStorage.love||'null'),sig='',ac;
 for(let k=0;k<12;k++)document.body.insertAdjacentHTML('beforeend',`<i style="left:${k*8.5}%;animation-delay:${k*1.3%9}s">♥</i>`);
+$('copy').onclick=()=>{if(!S)return;A.copy?A.copy(S.code):navigator.clipboard.writeText(S.code);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy Room Code',1500)};
+document.addEventListener('contextmenu',e=>{if(!e.target.matches('input:not([type=range])'))e.preventDefault()});
 function show(x){for(const i of['s0','s1','s2','main'])$(i).hidden=i!==x}
 const head=()=>S?{'X-Room':S.code,'X-Key':S.key}:{};
 async function api(op,b){const r=await fetch('/love/'+op,{method:'POST',headers:{'Content-Type':'application/json',...head()},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok){if(r.status==401){localStorage.removeItem('love');S=null;show('s0')}throw alert(j.error)}return j}
@@ -46,12 +56,12 @@ const pets=['🐱','🐈','🐰','🐼','🧸','🦄'],v=$('pet').value;if($('pe
 const n=JSON.stringify([d.msg,d.seen]);if(n==sig)return;sig=n;$('list').textContent='';
 for(const m of d.msg.filter(m=>!jar||m.star||m.text.startsWith("🔒"))){const e=document.createElement('div');e.className='m'+(m.me?' me':'');const media=['img','video','audio'].includes(m.type);const c=document.createElement(media?m.type:'div');if(media){c.src='/love/file/'+encodeURIComponent(m.text);c.controls=true}else c.textContent=m.text;
 const s=document.createElement('small');s.textContent=m.me?(d.seen>=m.id?'♥ খুলে দেখেছে':'✉ এখনো খোলেনি'):'';e.append(c,s);
-const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;e.append(b)};btn(m.star?'★ সেভ':'☆',()=>api('star',{id:m.id}).then(draw));
-if(m.me)btn('মুছুন',()=>api('delete',{id:m.id}).then(draw));else btn('Reply',()=>$('t').focus());$('list').append(e)}}
+const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;e.append(b)};btn(m.star?'★ Saved':'☆ Save',()=>api('star',{id:m.id}).then(draw));
+if(m.me)btn('Delete',()=>api('delete',{id:m.id}).then(draw));else btn('Reply',()=>$('t').focus());$('list').append(e)}}
 async function sync(){if(!S)return;const d=await api('sync');draw(d);if(d.unread&&!document.hidden)api('seen')}
 const send=(type,text,lock)=>api('send',{type,text,lock}).then(draw),mood=m=>api('mood',{mood:m});
 for(const e of['❤️','🥰','😘','🤗','🌹','🫂']){const b=document.createElement('button');b.textContent=e;b.onclick=()=>{send('emoji',e);fly(e)};$('em').append(b)}
-const MOODS={happy:'Happy',sad:'Sad',angry:'রাগ',miss:'Miss You',sleepy:'Sleepy',busy:'Busy',hungry:'Hungry'};let jar=false,musicOn=true;
+const MOODS={happy:'Happy',sad:'Sad',angry:'Angry',miss:'Miss You',sleepy:'Sleepy',busy:'Busy',hungry:'Hungry'};let jar=false,musicOn=true;
 for(const k in MOODS){const b=document.createElement('button');b.textContent=MOODS[k];b.onclick=()=>{mood(k);for(const x of $('moods').children)x.classList.toggle('on',x===b)};$('moods').append(b)}
 function fly(e){const s=document.createElement('span');s.className='fly';s.textContent=e;document.body.append(s);setTimeout(()=>s.remove(),1000)}
 function more(){$('more').hidden=!$('more').hidden;const g=$('grid');if(g.children.length)return;const all=[],re=/\p{Emoji_Presentation}/u;
@@ -61,8 +71,8 @@ const n=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'}),A_='ABCDEF
 for(const e of all){const b=document.createElement('button');b.textContent=e;b.onclick=()=>{send('emoji',e);fly(e)};g.append(b)}}
 async function up(f){if(!f)return;const d=new FormData();d.append('f',f);const j=await(await fetch('/love/upload',{method:'POST',headers:head(),body:d})).json();if(!j.ok)return alert(j.error);send(f.type.startsWith('audio')?'audio':f.type.startsWith('video')?'video':'img',j.name)}
 let rec,held;const mic=$('mic');
-mic.onpointerdown=async()=>{held=true;const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!held)return s.getTracks().forEach(t=>t.stop());const c=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>c.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());up(new File(c,'v',{type:rec.mimeType.split(';')[0]}))};rec.start();mic.classList.add('rec');mic.textContent='ছাড়লে যাবে'};
-mic.onpointerup=mic.onpointercancel=()=>{held=false;mic.classList.remove('rec');if(rec&&rec.state=='recording')rec.stop();mic.textContent='চেপে ধরে বলুন'};
+mic.onpointerdown=async()=>{held=true;const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!held)return s.getTracks().forEach(t=>t.stop());const c=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>c.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());up(new File(c,'v',{type:rec.mimeType.split(';')[0]}))};rec.start();mic.classList.add('rec');mic.textContent='Release to Send'};
+mic.onpointerup=mic.onpointercancel=()=>{held=false;mic.classList.remove('rec');if(rec&&rec.state=='recording')rec.stop();mic.textContent='Hold to Talk'};
 function style_(){localStorage.pet=$('pet').value;A.style(($('pet').value||'🐱')+'|'+$('acc').value,$('glow').value,+$('size').value,+$('alpha').value)}
 // soft music: generated notes, starts on first touch, stops in background
 addEventListener('pointerdown',()=>{ac=new AudioContext();let k=0;setInterval(()=>{if(!musicOn||document.hidden||rec?.state=='recording')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=[261.6,329.6,392,493.9,440,392,329.6,293.7][k++%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.linearRampToValueAtTime(0,t+1.6);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.7)},900)},{once:true});
