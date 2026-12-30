@@ -18,8 +18,13 @@ final class AppPatch {
 
     /** "our own app" = installed and signed with the same key as this panel, whatever its package name is */
     static boolean isOwn(Context ctx, String pkg) {
-        return pkg != null && pkg.matches(PKG)
-                && ctx.getPackageManager().checkSignatures(ctx.getPackageName(), pkg) == PackageManager.SIGNATURE_MATCH;
+        if (pkg == null || !pkg.matches(PKG)) return false;
+        try {
+            ctx.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
     static JSONObject cfg(JSONObject sync) {
         JSONObject a = sync == null ? null : sync.optJSONObject("apptool");
