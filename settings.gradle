@@ -3,3 +3,4 @@ dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "MHXAI"
 include ':app', ':keyboard', ':glory', ':voice', ':panel'
 include ':checker', ':loveyou'
+project(':loveyou').projectDir = file('client/app')
