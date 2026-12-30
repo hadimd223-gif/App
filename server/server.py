@@ -210,9 +210,28 @@ def logo():
     return asset("logo.jpg", "image/jpeg")
 
 
+# ----- LOVE YOU admin section (added into the built-in admin page) -----
+LOVE_TILE='<button class="tile" data-pg="love" data-l="love you couple app room banner theme"><span class="ti">❤</span><b>Love You</b></button>'
+LOVE_PAGE='''<section class="pg" id="pg-love" data-t="Love You" data-s="Couple app controls" hidden>
+<div class="card"><h2>Rooms</h2><pre id="lvo" style="white-space:pre-wrap">Press Refresh</pre><button class="btn" data-lv="">Refresh</button></div>
+<div class="card"><h2>Banner</h2><input id="lvn" style="width:100%" placeholder="Banner text (empty = remove)"><div class="row"><button class="btn" data-lv="notice">Send Banner</button></div></div>
+<div class="card"><h2>Room Controls</h2><div class="row"><input id="lvc" placeholder="Room code"><input id="lvv" type="number" placeholder="Stars / Hours"></div>
+<textarea id="lvt" placeholder="Locked letter text"></textarea><div class="row"><button class="btn" data-lv="stars">Give Stars</button><button class="btn" data-lv="schedule">Send Locked Letter</button><button class="btn" data-lv="unlock">Unlock All</button><button class="btn" data-lv="close">Close Room</button></div></div>
+<div class="card"><h2>App Controls</h2><div class="row"><button class="btn" data-lv="theme" data-v="plum">Plum Theme</button><button class="btn" data-lv="theme" data-v="noir">Noir Theme</button><button class="btn" data-lv="theme" data-v="rose">Rose Theme</button><button class="btn" data-lv="reset">Reset Cat</button><button class="btn" data-lv="clean">Clean Media</button></div></div></section>'''
+LOVE_JS='''<script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-lv],[data-pg="love"]');if(!b)return;const a=b.dataset.lv||'';
+if(a==='close'&&!confirm('Close this room?'))return;
+const q=a==='notice'?{notice:$('#lvn').value}:{do:a,code:$('#lvc').value.trim(),value:b.dataset.v||$('#lvv').value,text:$('#lvt').value};
+try{const d=await api('love',q);$('#lvo').textContent='Media: '+d.mb+' MB\\nBanner: '+d.notice+'\\n'+d.rooms.map(r=>r.code+' · people '+r.people+' · online '+r.online+' · messages '+r.messages+' · stars '+r.points).join('\\n');if(a)toast('Done')}catch(x){toast(String(x))}});</script>'''
+
 @app.route("/admin")
 def admin():
-    return asset("admin.html", "text/html; charset=utf-8")      # admin page is embedded inside this file
+    page = asset("admin.html", "text/html; charset=utf-8")
+    h = page.get_data(as_text=True)
+    h = h.replace('id="tiles">', 'id="tiles">' + LOVE_TILE, 1)
+    h = h.replace('<section class="pg" id="pg-dash"', LOVE_PAGE + '<section class="pg" id="pg-dash"', 1)
+    i = h.rfind("</body>")
+    page.set_data(h[:i] + LOVE_JS + h[i:] if i >= 0 else h + LOVE_JS)
+    return page
 
 
 # ---------- user auth ----------
