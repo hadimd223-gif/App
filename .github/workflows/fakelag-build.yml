@@ -2,9 +2,9 @@ name: Android - FakeLag Build
 
 on:
   push:
-    branches: [ "**" ]
+    branches: ["**"]
   pull_request:
-    branches: [ "**" ]
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:
@@ -13,9 +13,6 @@ permissions:
 jobs:
   build-fakelag:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: MHX_APP_CLONE_VOICE
 
     steps:
       - name: Checkout repository
@@ -32,6 +29,11 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Show repository root (diagnostic)
+        run: |
+          echo "Repository root: $GITHUB_WORKSPACE"
+          ls -la
+
       - name: Build FakeLag debug APK
         run: gradle --no-daemon :fakelag:assembleDebug
 
@@ -39,5 +41,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fakelag-debug-apk
-          path: MHX_APP_CLONE_VOICE/fakelag/build/outputs/apk/debug/*.apk
+          path: fakelag/build/outputs/apk/debug/*.apk
           if-no-files-found: error
