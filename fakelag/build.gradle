@@ -1,0 +1,11 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.fakelag.cryhard8'
+    buildFeatures { buildConfig true }
+    compileSdk 35
+    defaultConfig { applicationId 'com.fakelag.cryhard8'; minSdk 24; targetSdk 30; versionCode 2; versionName '2.0'; buildConfigField 'String', 'MHX_SERVER_URL', '"https://YOUR-MHX-SERVER-URL"' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    buildTypes { release { minifyEnabled false } }
+}
+dependencies { implementation 'dev.rikka.shizuku:api:13.1.5'; implementation 'dev.rikka.shizuku:provider:13.1.5' }

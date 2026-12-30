@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="tv_status" />
+    <item type="id" name="tv_selected_app" />
+    <item type="id" name="btn_show_floating" />
+    <item type="id" name="btn_engine" />
+    <item type="id" name="dot_engine" />
+    <item type="id" name="dot_app" />
+    <item type="id" name="dot_vpn" />
+    <item type="id" name="dot_display" />
+    <item type="id" name="dot_notif" />
+    <item type="id" name="dot_storage" />
+    <item type="id" name="tv_engine_desc" />
+    <item type="id" name="tv_float_ghost_status" />
+    <item type="id" name="tv_float_ghost_v2_status" />
+    <item type="id" name="tv_float_freeze_status" />
+    <item type="id" name="tv_float_tele_status" />
+    <item type="id" name="tv_vpn_status" />
+    <item type="id" name="tv_display_status" />
+    <item type="id" name="tv_notif_status" />
+    <item type="id" name="tv_storage_status" />
+    <item type="id" name="btn_clear_app" />
+    <item type="id" name="btn_ff_normal" />
+    <item type="id" name="btn_ff_max" />
+    <item type="id" name="cb_float_ghost" />
+    <item type="id" name="cb_float_ghost_v2" />
+    <item type="id" name="cb_float_freeze" />
+    <item type="id" name="cb_float_tele" />
+    <item type="id" name="cb_vpn" />
+    <item type="id" name="cb_display" />
+    <item type="id" name="cb_notif" />
+    <item type="id" name="cb_storage" />
+    <item type="id" name="sw_vpn" />
+    <item type="id" name="devbtn" />
+</resources>
