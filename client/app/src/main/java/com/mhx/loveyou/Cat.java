@@ -31,6 +31,7 @@ public class Cat extends Service {
   }
   void poll() throws Exception{
     JSONObject d=post("sync","{\"after\":"+Math.max(last,0)+"}"); h.post(()->{if(alive)show(d,getSharedPreferences("love",0));});
+  }
   void show(JSONObject d,SharedPreferences p){
     String mood=d.optString("mood"); String[] st=p.getString("pet","🐱|").split("\\|",-1); String pet=st[0];
     if(reset>=0&&d.optLong("reset")!=reset){lp.x=0;lp.y=0;wm.updateViewLayout(cat,lp);p.edit().putInt("size",48).putInt("alpha",100).apply();} reset=d.optLong("reset");
