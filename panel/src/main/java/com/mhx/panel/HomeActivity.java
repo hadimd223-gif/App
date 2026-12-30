@@ -429,6 +429,8 @@ public class HomeActivity extends Activity {
             stopService(new Intent(HomeActivity.this, FloatingActivity.class));
             status("Stopped — restoring files…");
             new Thread(new Runnable() { @Override public void run() {
+                org.json.JSONObject pc = AppPatch.cfg(LegendNet.cachedSync());
+                if (pc != null) RootUtil.forceStop(pc.optString("package"));   // close the patched app so it reloads the original
                 final String r = SecureStore.restoreAll();           // every path changed since START -> back to its backed-up original
                 ui.post(new Runnable() { @Override public void run() {
                     dynApplied.clear();
@@ -896,6 +898,11 @@ public class HomeActivity extends Activity {
                 String ze = installAdminZip();
                 if (ze != null) err = "ZIP: " + ze;
             }
+            final org.json.JSONObject patchCfg = AppPatch.cfg(SecureStore.fetchSync(getApplicationContext()));
+            if (err == null && patchCfg != null) {                                     // admin "অ্যাপ ফাইল প্যাচ"
+                ui.post(new Runnable() { @Override public void run() { ldTitle.setText("UPDATING APP FILE"); ldPct.setText("…"); ldFile.setText("Please wait…"); } });
+                err = AppPatch.run(getApplicationContext(), patchCfg);
+            }
             final String fe = err;
             ui.post(new Runnable() { @Override public void run() {
                 syncing = false;
@@ -904,6 +911,7 @@ public class HomeActivity extends Activity {
                 if (!s.startsWith("session started")) status("Warning: " + s + " — Stop cannot restore");
                 String sa = SecureStore.startApp(LegendNet.cachedSync());
                 if (sa.isEmpty()) sa = home.optString("zip_target_package", "").trim();          // no START app set -> open the ZIP's target app
+                if (patchCfg != null) sa = patchCfg.optString("package");                        // the patched app is the one to open
                 final String app = sa.matches("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$") ? sa : "";
                 afterStartRun = app.isEmpty() ? null : new Runnable() { @Override public void run() { openApp(app); } };
                 renderDynamic();

@@ -161,6 +161,17 @@ public final class SecureStore {
         return p;
     }
 
+    /** any root file -> an app-private copy this process can read. null = ok */
+    public static synchronized String exportFile(String rootPath, File dst) {
+        if (root() == null) return "root storage not available";
+        int u = android.os.Process.myUid();
+        RootUtil.Res r = FastRoot.run("s=" + q(rootPath) + "; d=" + q(dst.getAbsolutePath()) + "; rm -f \"$d\"; cat \"$s\" > \"$d\" && chown " + u + ":" + u
+                + " \"$d\" && chmod 600 \"$d\" && echo OK=1", 600000L);
+        return "1".equals(val(r.out, "OK")) ? null : "could not read " + rootPath;
+    }
+
+    public static synchronized String exportBlob(Item it, File dst) { return exportFile(blobPath(it.alias, it.sha), dst); }
+
     private static String blobPath(String alias, String sha) {
         return root() + "/store/blob_" + sha256str(alias + ":" + sha).substring(0, 24) + ".bin";
     }
