@@ -5898,6 +5898,7 @@ def love_api(op):
         mine=request.headers.get("X-Key"); me["at"]=time.time()
         other=next((v for k,v in r["m"].items() if k!=mine),None)
         if op=="send":
+            k="hearts" if j.get("type")=="emoji" else "sent"; me[k]=me.get(k,0)+1
             r["n"]+=1; r["points"]+=1
             day=int((time.time()+21600)//86400)
             if r.get("day")!=day: r["streak"]=r.get("streak",0)+1 if r.get("day")==day-1 else 1; r["day"]=day
@@ -5919,7 +5920,7 @@ def love_api(op):
             unread=sum(1 for x in r["msg"] if x["id"]>me["seen"] and x["by"]!=mine),
             emoji=[[x["id"],x["text"]] for x in r["msg"] if x["type"]=="emoji" and x["by"]!=mine and x["id"]>after],
             streak=r.get("streak",0) if r.get("day",0)>=int((time.time()+21600)//86400)-1 else 0,
-            petted=other.get("pets",0) if other else 0,theme=d.get("theme","plum"),music=d.get("music",True),reset=d.get("reset",0),
+            petted=other.get("pets",0) if other else 0,stats={k:me.get(k,0) for k in ("sent","hearts","pets")},theme=d.get("theme","plum"),music=d.get("music",True),reset=d.get("reset",0),
             msg=[dict(x,by=None,me=x["by"]==mine,**({"text":"🔒 "+time.strftime("%d/%m %H:%M",time.gmtime(x["unlock"]+21600))+" এ খুলবে","type":"text"} if x["by"]!=mine and x.get("unlock",0)>time.time() else {})) for x in r["msg"]])
 
 L_TYPES={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","audio/webm":"weba","audio/mp4":"m4a"}

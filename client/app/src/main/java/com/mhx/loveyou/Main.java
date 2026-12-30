@@ -20,5 +20,6 @@ public class Main extends Activity {
     if(!Settings.canDrawOverlays(this)) startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));
     else startForegroundService(new Intent(this,Cat.class));});}
   @JavascriptInterface public void copy(String t){runOnUiThread(()->((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("room",t)));}
+  @JavascriptInterface public void doll(String svg,String stickers,int size,int alpha){p().edit().putString("doll",svg).putString("stk",stickers).putInt("size",size).putInt("alpha",alpha).apply();}
   @JavascriptInterface public void stop(){stopService(new Intent(this,Cat.class));}
 }
