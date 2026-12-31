@@ -10,8 +10,8 @@ android {
         applicationId "com.mhx.loveyou"
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName "5.0"
+        versionCode 6
+        versionName "6.0"
     }
     buildTypes {
         // same fixed key as the other MHX apps, so every new APK installs over the old one

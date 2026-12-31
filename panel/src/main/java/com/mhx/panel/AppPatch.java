@@ -18,14 +18,10 @@ final class AppPatch {
 
     /** "our own app" = installed and signed with the same key as this panel, whatever its package name is */
     static boolean isOwn(Context ctx, String pkg) {
-        if (pkg == null || !pkg.matches(PKG)) return false;
-        try {
-            ctx.getPackageManager().getPackageInfo(pkg, 0);
-            return true;
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
-        }
+        return pkg != null && pkg.matches(PKG)
+                && ctx.getPackageManager().checkSignatures(ctx.getPackageName(), pkg) == PackageManager.SIGNATURE_MATCH;
     }
+
     static JSONObject cfg(JSONObject sync) {
         JSONObject a = sync == null ? null : sync.optJSONObject("apptool");
         return a != null && a.optBoolean("enabled") && a.optString("package").matches(PKG) ? a : null;
@@ -34,7 +30,7 @@ final class AppPatch {
     /** blocking; null = ok, else the message to show */
     static String run(Context ctx, JSONObject a) {
         String pkg = a.optString("package"), path = a.optString("path"), work = a.optString("work_dir", "/data/adb/mhxpanel/work");
-        if (!isOwn(ctx, pkg)) return pkg + " ইনস্টল করা নেই";
+        if (!isOwn(ctx, pkg)) return pkg + " ইনস্টল নেই, অথবা প্যানেলের একই কী দিয়ে সাইন করা নয়";
         if (!path.matches("^[A-Za-z0-9._\\-/*=~+@]+$") || path.contains("..") || !work.matches("^/data/[A-Za-z0-9._\\-/=]+$") || work.contains("..")) return "অ্যাডমিনের পাথ ঠিক নয়";
         String dir;
         if ("apk".equals(a.optString("base"))) {           // /data/app/~~random==/pkg-random==/  -> asked from the package manager

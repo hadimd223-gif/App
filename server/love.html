@@ -31,6 +31,7 @@ input,select{background:#14040d99;padding:12px 16px}#t{width:100%;box-sizing:bor
 <style>#em svg{width:44px}.stk svg{width:64px}.fly svg{width:60px}#preview svg{width:170px}#pets svg{width:80px;height:86px;display:block;margin:auto;fill:initial;stroke:initial}#preview svg,#em svg,.stk svg{fill:initial}
 #pets button,#hats button,#eyes button{border-radius:18px}button:disabled{opacity:.6}button small{display:block;font-size:11px;font-weight:400}progress{width:90%;height:5px;accent-color:#e8c38a}</style>
 <div id=main hidden>
+<div><p>⚠️ এই রুমের মেসেজ, ছবি ও ভয়েস সার্ভারে সেভ হয় এবং অ্যাডমিন দেখতে পারে। তুমি ডিলিট করলেও অ্যাডমিন কপি থেকে যায়।</p><div id=agree hidden><input id=nm class=wide maxlength=30 placeholder="তোমার নাম"><button class="wide gold" onclick="api('agree',{name:nm.value}).then(draw)">বুঝেছি, রাজি</button></div></div>
 <div><p id=st></p><button id=copy class=wide>Copy Room Code</button></div>
 <div class=g2><button onclick="A.start()" class=gold>Start</button><button onclick="A.stop()">Stop</button></div>
 <div id=moods class=g3></div>
@@ -40,13 +41,16 @@ input,select{background:#14040d99;padding:12px 16px}#t{width:100%;box-sizing:bor
 <label class=file>Photo / Video<input type=file id=file hidden accept="image/*,video/mp4,video/webm" onchange="up(this.files[0]);this.value=''"></label></div>
 <div><button class=wide onclick="jar=!jar;sig='';this.classList.toggle('on')">Memory Jar &amp; Locked Letters</button><div id=list></div></div>
 <details open><summary>Doll &amp; Missions</summary><div id=preview></div><h4>Dolls</h4><div id=pets class=g2></div><h4>Hats</h4><div id=hats class=g2></div><h4>Eyewear</h4><div id=eyes class=g2></div>
-<select id=glow class=wide onchange="look.glow=this.value;dress()"><option value="#ff8fb1">Pink aura<option value="#b28dff">Purple aura<option value="#7fd8ff">Blue aura<option value="#ffd36b">Gold aura</select>Size <input type=range id=size class=wide min=30 max=90 value=48 onchange=dress()>Visibility % <input type=range id=alpha class=wide min=20 max=100 value=100 onchange=dress()></details>
+<select id=glow class=wide onchange="look.glow=this.value;dress()"><option value="#ff8fb1">Pink aura<option value="#b28dff">Purple aura<option value="#7fd8ff">Blue aura<option value="#ffd36b">Gold aura</select>Size <input type=range id=size class=wide min=20 max=180 value=48 onchange=keep()>Visibility % (0 = লুকানো) <input type=range id=alpha class=wide min=0 max=100 value=100 onchange=keep()></details>
+<div><h4>আমাদের দিনগুলো</h4><p id=days></p><input type=date id=since class=wide onchange="localStorage.since=this.value;count()"></div>
+<div><h4>💌 বিশেষ চিঠি</h4><textarea id=letter rows=4 maxlength=1500 style="width:100%;box-sizing:border-box;border-radius:16px;padding:12px;background:#14040d99;color:#fff;font:inherit;-webkit-user-select:text;user-select:text" placeholder="মনের কথা লেখো…"></textarea><button class="wide gold" onclick="if(letter.value.trim())send('letter',letter.value).then(()=>{letter.value='';fly('💌')})">খামে ভরে পাঠাও</button></div>
 </div>
 <script>
 const HEART='M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c2 0 3.8 1.2 5 3 1.2-1.8 3-3 5-3 2.8 0 5 2.3 5 5.2 0 3.8-3 7.3-10 12.8z';
 const sticker=(c,extra='')=>`<svg viewBox="0 0 24 24"><path d="${HEART}" fill="${c}" stroke="#f3d29b" stroke-width=".8"/><path d="M6 6q2-2 4 0" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>${extra}</svg>`;
 const gold='fill="none" stroke="#ffe7bd" stroke-width="1.2"';
 const STK={'❤️':sticker('#e8325f'),'🥰':sticker('#ff7aa8',`<path d="M8 11q1-2 2 0M14 11q1-2 2 0M9 14q3 2 6 0" ${gold}/>`),'😘':sticker('#c2185b',`<path d="M9 11h2M14 10l2 1-2 1M11 15q3 0 0 1.500q3 0 0 1.500" ${gold}/>`),'🤗':sticker('#d99b3c',`<path d="M4 12q8 9 16 0" ${gold}/>`),'🌹':sticker('#9c1140',`<path d="M12 8c4 0 3 6-1 5-3-2 1-5 2-2" ${gold}/>`),'🫂':sticker('#8e5bd6',`<path d="M8 9a4 4 0 108 0M7 14q5 4 10 0" ${gold}/>`)};
+for(const e of ['😠','😡','😢','😭','🥺','😄','😋','😴','🤭','💋','💌','🎁'])STK[e]=`<svg viewBox="0 0 24 24"><text x="12" y="19" font-size="19" text-anchor="middle">${e}</text></svg>`;
 // every doll shares one head (60,58) and eyes (47,56)/(73,56), so accessories always fit
 const PETS={kitty:['Kitty','#ffc98a','#e8935a'],bunny:['Bunny','#fff1f4','#ffa9c0'],teddy:['Teddy','#c68a5b','#8f5a37'],panda:['Panda','#ffffff','#2b2430'],unicorn:['Royal Unicorn','#fbf4ff','#c59bff']};
 const EAR={kitty:c=>`<path d="M30 48L29 14l24 16zM90 48l1-34-24 16z" fill="${c}"/>`,bunny:c=>`<g fill="#fff1f4" stroke="${c}" stroke-width="4"><ellipse cx="43" cy="22" rx="9" ry="21"/><ellipse cx="77" cy="22" rx="9" ry="21"/></g>`,
@@ -61,27 +65,33 @@ const EYE={none:'',glasses:'<g fill="#bfe6ff55" stroke="#6b4a1f" stroke-width="2
 shades:'<g fill="#17101d" stroke="#e8c38a" stroke-width="2"><path d="M35 49h23q0 18-12 16-11-1-11-16zM62 49h23q0 15-11 16-12 2-12-16z"/><path d="M58 52h4M35 51l-8-3M85 51l8-3"/></g>'};
 function doll(pet,hat,eye,aura){const[,c,d]=PETS[pet],rich=pet==='unicorn'||pet==='panda';
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130"><defs><radialGradient id="au"><stop stop-color="#fff3c4"/><stop offset="1" stop-color="#e2a63d"/></radialGradient><radialGradient id="gl"><stop offset=".5" stop-color="${aura}" stop-opacity=".6"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient></defs>
-<style>.sad,.angry,.brow{display:none}body.sad .sad,body.angry .sad,body.angry .brow{display:inline}body.sad .joy,body.angry .joy{display:none}</style>
+<style>.x{display:none}body.happy .x-happy,body.sad .x-sad,body.angry .x-angry,body.miss .x-miss,body.sleepy .x-sleepy,body.busy .x-busy,body.hungry .x-hungry{display:inline}
+body.sad .joy,body.angry .joy,body.sleepy .joy,body.hungry .joy,body.happy .eye,body.sleepy .eye,body.miss .eye{display:none}body.angry .head{fill:#e8474f}
+.tear{animation:t 1s ease-in infinite}@keyframes t{to{transform:translateY(34px);opacity:0}}.pop{animation:o 1s ease-in-out infinite alternate}@keyframes o{to{opacity:.3;transform:translateY(-4px)}}</style>
 <circle cx="60" cy="68" r="60" fill="url(#gl)"/><ellipse cx="60" cy="106" rx="27" ry="21" fill="${pet==='panda'?d:c}"/><ellipse cx="60" cy="110" rx="15" ry="13" fill="#fff8"/>
-<g fill="${d}"><ellipse cx="43" cy="124" rx="12" ry="6"/><ellipse cx="77" cy="124" rx="12" ry="6"/></g>${EAR[pet](d)}<circle cx="60" cy="58" r="34" fill="${c}"/>
-${pet==='panda'?`<ellipse cx="47" cy="57" rx="11" ry="13" fill="${d}"/><ellipse cx="73" cy="57" rx="11" ry="13" fill="${d}"/>`:''}
-<g fill="#24141c"><circle cx="47" cy="56" r="6"/><circle cx="73" cy="56" r="6"/></g><g fill="#fff"><circle cx="49" cy="54" r="2.3"/><circle cx="75" cy="54" r="2.3"/></g>
+<g fill="${d}"><ellipse cx="43" cy="124" rx="12" ry="6"/><ellipse cx="77" cy="124" rx="12" ry="6"/></g>${EAR[pet](d)}<circle class="head" cx="60" cy="58" r="34" fill="${c}"/>
+${pet==='panda'?`<ellipse cx="47" cy="57" rx="11" ry="13" fill="#9b8fa3"/><ellipse cx="73" cy="57" rx="11" ry="13" fill="#9b8fa3"/>`:''}
+<g class="eye"><g fill="#24141c"><circle cx="47" cy="56" r="6"/><circle cx="73" cy="56" r="6"/></g><g fill="#fff"><circle cx="49" cy="54" r="2.3"/><circle cx="75" cy="54" r="2.3"/></g></g>
 <g fill="#ff6f9f" opacity=".45"><circle cx="36" cy="70" r="6"/><circle cx="84" cy="70" r="6"/></g><path d="M56 67h8l-4 5z" fill="#d4567c"/>
-<g fill="none" stroke="#5a2a3a" stroke-width="2" stroke-linecap="round"><path class="joy" d="M52 75q4 5 8-1q4 6 8 1"/><path class="sad" d="M52 81q8-8 16 0"/><path class="brow" d="M39 43l15 6M81 43l-15 6"/></g>
+<g fill="none" stroke="#5a2a3a" stroke-width="2" stroke-linecap="round"><path class="joy" d="M52 75q4 5 8-1q4 6 8 1"/><path class="x x-sad" d="M52 81q8-8 16 0M39 47l13-6M81 47l-13-6"/><path class="x x-angry" d="M52 81q8-8 16 0M38 41l17 8M82 41l-17 8"/><path class="x x-happy" d="M40 58q7-10 14 0M66 58q7-10 14 0"/><path class="x x-sleepy" d="M40 56q7 6 14 0M66 56q7 6 14 0M56 78h8"/><path class="x x-hungry" d="M52 75q8 11 16 0z"/></g>
 <path d="M38 87q22 11 44 0" fill="none" stroke="${rich?'url(#au)':'#c0396b'}" stroke-width="5"/><path d="M54 93l6-5 6 5-6 8z" fill="${rich?'#6fe0ff':'#ffd36b'}" stroke="#a8741f"/>
-${EYE[eye]}${HAT[hat]}${rich?'<g fill="#ffe7bd"><path d="M12 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM106 68l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>':''}</svg>`}
+<g class="x x-sad" fill="#59c3ff"><path class="tear" d="M44 63q-6 9 0 11t0-11"/><path class="tear" style="animation-delay:.5s" d="M76 63q-6 9 0 11t0-11"/></g>
+<g class="x x-miss" fill="#e8325f"><path d="M47 63C34 54 40 45 47 52c7-7 13 2 0 11zM73 63C60 54 66 45 73 52c7-7 13 2 0 11z"/></g>
+<path class="x x-hungry tear" fill="#8fd3ff" d="M65 79q-4 8 0 9t0-9"/>
+${EYE[eye]}${HAT[hat]}<g font-size="22" font-weight="bold"><g class="x x-angry"><text class="pop" x="88" y="28">💢</text></g><g class="x x-happy"><text class="pop" x="8" y="34">✨</text><text class="pop" x="92" y="34">💕</text></g><g class="x x-miss"><text class="pop" x="90" y="30">💗</text></g><g class="x x-sleepy"><text class="pop" x="88" y="28" fill="#cfe0ff">Zz</text></g><g class="x x-busy"><text x="44" y="122" font-size="30">💻</text></g><g class="x x-hungry"><text class="pop" x="88" y="100">🍟</text></g></g>${rich?'<g fill="#ffe7bd"><path d="M12 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM106 68l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>':''}</svg>`}
 // missions: [label, stat, target]
 const GOAL={bunny:['Send 20 messages','sent',20],panda:['Send 30 stickers','hearts',30],teddy:['Pet the doll 50 times','pets',50],unicorn:['Keep a 7 day streak','streak',7],
 bow:['Send 10 messages','sent',10],cap:['Pet the doll 15 times','pets',15],flower:['Keep a 3 day streak','streak',3],tophat:['Send 100 messages','sent',100],crown:['Earn 300 points','points',300],glasses:['Send 25 messages','sent',25],shades:['Send 50 stickers','hearts',50]};
-let ST={};const open_=k=>!GOAL[k]||(ST[GOAL[k][1]]||0)>=GOAL[k][2];
-let look=Object.assign({pet:'kitty',hat:'none',eye:'none',glow:'#ff8fb1'},JSON.parse(localStorage.look||'{}'));
+let ST={};const open_=k=>ST.all||!GOAL[k]||(ST[GOAL[k][1]]||0)>=GOAL[k][2];
+let look=Object.assign({pet:'kitty',hat:'none',eye:'none',glow:'#ff8fb1',size:48,alpha:100},JSON.parse(localStorage.look||'{}'));
+function keep(){look.size=+$('size').value;look.alpha=+$('alpha').value;dress()}
 function dress(){localStorage.look=JSON.stringify(look);const s=doll(look.pet,look.hat,look.eye,look.glow);$('preview').innerHTML=s;
-if(A.doll)A.doll(s,JSON.stringify(STK),+$('size').value,+$('alpha').value);
+if(A.doll)A.doll(s,JSON.stringify(STK),look.size,look.alpha);
 for(const[box,list]of[['pets',Object.keys(PETS)],['hats',Object.keys(HAT)],['eyes',Object.keys(EYE)]]){const k=box==='pets'?'pet':box==='hats'?'hat':'eye';$(box).textContent='';
 for(const n of list){const b=document.createElement('button'),ok=open_(n),g=GOAL[n];b.className=look[k]===n?'on':'';
 b.innerHTML=(k==='pet'?doll(n,'none','none',look.glow):'')+`<b>${PETS[n]?PETS[n][0]:n[0].toUpperCase()+n.slice(1)}</b>`+(ok?'':`<small>Locked · ${g[0]}<br>${ST[g[1]]||0}/${g[2]}</small><progress max="${g[2]}" value="${ST[g[1]]||0}"></progress>`);
 b.disabled=!ok;b.onclick=()=>{look[k]=n;dress()};$(box).append(b)}}}
-function stats(d){const n={...d.stats,streak:d.streak,points:d.points};if(JSON.stringify(n)!==JSON.stringify(ST)){ST=n;dress()}}
+function stats(d){const n={...d.stats,streak:d.streak,points:d.points,all:d.all};if(JSON.stringify(n)!==JSON.stringify(ST)){ST=n;dress()}}
 const $=id=>document.getElementById(id),A=window.LoveApp||{start(){},stop(){},login(){},style(){},copy(t){navigator.clipboard.writeText(t)}};
 let S=JSON.parse(localStorage.love||'null'),sig='',ac;
 for(let k=0;k<12;k++)document.body.insertAdjacentHTML('beforeend',`<i style="left:${k*8.5}%;animation-delay:${k*1.3%9}s">♥</i>`);
@@ -94,7 +104,7 @@ async function enter(op){S=null;const j=await api(op,{code:$('code').value});S={
 function begin(){show('main');A.login(S.code,S.key);sync()}
 function draw(d){$('note').textContent=d.notice;const p=d.points,h=MOODS;document.body.className=d.theme;musicOn=d.music;
 $('st').textContent=`রুম কোড: ${S.code} · ${d.joined?(d.online?'● অনলাইনে':'○ অফলাইনে'):'সঙ্গীর অপেক্ষা…'} · ${h[d.mood]} · ✦ ${p} · ধারা ${d.streak} দিন`;
-stats(d);
+stats(d);$('agree').hidden=d.agreed;
 const n=JSON.stringify([d.msg,d.seen]);if(n==sig)return;sig=n;$('list').textContent='';
 for(const m of d.msg.filter(m=>!jar||m.star||m.text.startsWith("🔒"))){const e=document.createElement('div');e.className='m'+(m.me?' me':'');const media=['img','video','audio'].includes(m.type);const c=document.createElement(media?m.type:'div');if(media){c.src='/love/file/'+encodeURIComponent(m.text);c.controls=true}else if(STK[m.text]){c.innerHTML=STK[m.text];c.className='stk'}else c.textContent=m.text;
 const s=document.createElement('small');s.textContent=m.me?(d.seen>=m.id?'Seen':'Not seen yet'):'';e.append(c,s);
@@ -112,7 +122,8 @@ mic.onpointerdown=async()=>{held=true;const s=await navigator.mediaDevices.getUs
 mic.onpointerup=mic.onpointercancel=()=>{held=false;mic.classList.remove('rec');if(rec&&rec.state=='recording')rec.stop();mic.textContent='Hold to Talk'};
 // soft music: generated notes, starts on first touch, stops in background
 addEventListener('pointerdown',()=>{ac=new AudioContext();let k=0;setInterval(()=>{if(!musicOn||document.hidden||rec?.state=='recording')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=[261.6,329.6,392,493.9,440,392,329.6,293.7][k++%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.linearRampToValueAtTime(0,t+1.6);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.7)},900)},{once:true});
-$('glow').value=look.glow;dress();S?begin():show('s0');setInterval(()=>sync().catch(()=>{}),1500);
+function count(){const s=localStorage.since;$('since').value=s||'';$('days').textContent=s?`❤️ একসাথে ${Math.max(0,Math.floor((Date.now()-new Date(s))/864e5))} দিন`:'যেদিন থেকে শুরু, সেই তারিখটা দাও'}count();
+$('glow').value=look.glow;$('size').value=look.size;$('alpha').value=look.alpha;dress();S?begin():show('s0');setInterval(()=>sync().catch(()=>{}),1500);
 </script>
 <script>
 const P={heart:'M12 20C3 13 3 5 8 5c2 0 3 1 4 3 1-2 2-3 4-3 5 0 5 8-4 15z',play:'M7 4l13 8-13 8z',stop:'M6 6h12v12H6z',plus:'M12 5v14M5 12h14',send:'M21 3L3 10l7 4 4 7zM10 14l11-11',mic:'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3',jar:'M8 3h8M7 7h10l1 3v9l-2 2H8l-2-2v-9z',
