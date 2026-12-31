@@ -246,10 +246,11 @@ LOVE_PAGE='''<section class="pg" id="pg-love" data-t="Love You" data-s="Couple a
 <div class="card"><h2>Rooms</h2><pre id="lvo" style="white-space:pre-wrap">Press Refresh</pre><button class="btn" data-lv="">Refresh</button></div>
 <div class="card"><h2>Banner</h2><input id="lvn" style="width:100%" placeholder="Banner text (empty = remove)"><div class="row"><button class="btn" data-lv="notice">Send Banner</button></div></div>
 <div class="card"><h2>Room Controls</h2><div class="row"><input id="lvc" placeholder="Room code"><input id="lvv" type="number" placeholder="Stars / Hours"></div>
-<textarea id="lvt" placeholder="Locked letter text"></textarea><div class="row"><button class="btn" data-lv="stars">Give Stars</button><button class="btn" data-lv="schedule">Send Locked Letter</button><button class="btn" data-lv="unlock">Unlock All</button><button class="btn" data-lv="lock">Lock Again</button><button class="btn" data-lv="close">Close Room</button></div></div>
+<textarea id="lvt" placeholder="Locked letter text"></textarea><div class="row"><button class="btn" data-lv="stars">Give Stars</button><button class="btn" data-lv="schedule">Send Locked Letter</button><button class="btn" data-lv="unlock">Unlock All</button><button class="btn" data-lv="lock">Lock Again</button><button class="btn" data-lv="wipe">Reset Room Missions</button><button class="btn" data-lv="close">Close Room</button></div></div>
 <div class="card"><h2>App Controls</h2><div class="row"><button class="btn" data-lv="theme" data-v="plum">Plum Theme</button><button class="btn" data-lv="theme" data-v="noir">Noir Theme</button><button class="btn" data-lv="theme" data-v="rose">Rose Theme</button><button class="btn" data-lv="reset">Reset Cat</button><button class="btn" data-lv="music">Music On/Off</button><button class="btn" data-lv="clean">Clean Media</button></div></div>
 <div class="card"><h2>Chat Archive</h2><p id="lva"></p><div class="row"><button class="btn" data-lv="chats">Show chat of the Room code above</button></div><div id="lvh" style="max-height:60vh;overflow:auto"></div></div></section>'''
 LOVE_JS='''<script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-lv],[data-pg="love"]');if(!b)return;const a=b.dataset.lv||'';
+if(a==='wipe'&&!confirm('Reset missions, points and unlocks of this room?'))return;
 if(a==='close'&&!confirm('Close this room?'))return;
 const q=a==='notice'?{notice:$('#lvn').value}:{do:a,code:$('#lvc').value.trim(),value:b.dataset.v||$('#lvv').value,text:$('#lvt').value};
 try{const d=await api('love',q);$('#lvo').textContent='Media: '+d.mb+' MB\\nBanner: '+d.notice+'\\n'+d.rooms.map(r=>r.code+' · people '+r.people+' · online '+r.online+' · messages '+r.messages+' · stars '+r.points).join('\\n');$('#lva').textContent='Saved rooms: '+d.archived.join(', ');
@@ -6119,6 +6120,11 @@ def love_api(op):
         mine=request.headers.get("X-Key"); me["at"]=time.time()
         code=request.headers.get("X-Room","")
         if op=="agree": me["ok"]=True; me["name"]=str(j.get("name",""))[:30].strip()
+        if "uid" not in me: me["uid"]=str(_sc.randbelow(90000000)+10000000)
+        if op=="profile":
+            me["name"]=str(j.get("name",me.get("name","")))[:30].strip()
+            p=str(j.get("photo",""))
+            if p.rsplit(".",1)[-1] in ("jpg","png","webp") and os.path.basename(p)==p: me["photo"]=p
         if op=="send" and not me.get("ok"): return err("আগে অ্যাপ খুলে সেভ হওয়ার নোটিশে রাজি হও",403)
         other=next((v for k,v in r["m"].items() if k!=mine),None)
         if op=="send":
@@ -6126,7 +6132,7 @@ def love_api(op):
             r["n"]+=1; r["points"]+=1
             day=int((time.time()+21600)//86400)
             if r.get("day")!=day: r["streak"]=r.get("streak",0)+1 if r.get("day")==day-1 else 1; r["day"]=day
-            r["msg"].append({"id":r["n"],"by":mine,"type":str(j.get("type","text"))[:6],"text":str(j.get("text",""))[:4000],"star":False,"unlock":time.time()+min(max(float(j.get("lock",0) or 0),0),8760)*3600})
+            r["msg"].append({"id":r["n"],"by":mine,"type":str(j.get("type","text"))[:6],"text":str(j.get("text",""))[:4000],"star":False,"at":time.time(),"unlock":time.time()+min(max(float(j.get("lock",0) or 0),0),8760)*3600})
             m=r["msg"][-1]; l_log(code,{"id":m["id"],"at":time.time(),"who":me.get("name") or "সদস্য "+mine[:4],"type":m["type"],"text":m["text"]})
             for x in [x for x in r["msg"][:-300] if not x["star"]]: r["msg"].remove(x)
         elif op=="mood" and j.get("mood") in ("happy","sad","angry","miss","sleepy","busy","hungry"): me["mood"]=j["mood"]
@@ -6137,7 +6143,10 @@ def love_api(op):
             for x in list(r["msg"]):
                 if x["id"]==j.get("id"):
                     if op=="star": x["star"]=not x["star"]
-                    elif x["by"]==mine: r["msg"].remove(x); l_log(code,{"deleted":x["id"],"at":time.time()})
+                    elif j.get("all"):
+                        if x["by"]!=mine or time.time()-x.get("at",0)>180: return err("৩ মিনিট পার হয়ে গেছে, শুধু নিজের কাছ থেকে মুছতে পারবে",403)
+                        r["msg"].remove(x); l_log(code,{"deleted":x["id"],"at":time.time()})
+                    else: x.setdefault("hide",[]).append(mine)
         l_save(d)
         after=int(j.get("after",0) or 0)
         return jsonify(ok=True,all=r.get("all",False),agreed=me.get("ok",False),notice=d["notice"],points=r["points"],joined=len(r["m"])==2,
@@ -6148,7 +6157,8 @@ def love_api(op):
             emoji=[[x["id"],x["text"]] for x in r["msg"] if x["type"]=="emoji" and x["by"]!=mine and x["id"]>after],
             streak=r.get("streak",0) if r.get("day",0)>=int((time.time()+21600)//86400)-1 else 0,
             petted=other.get("pets",0) if other else 0,stats={k:me.get(k,0) for k in ("sent","hearts","pets")},theme=d.get("theme","plum"),music=d.get("music",True),reset=d.get("reset",0),
-            msg=[dict(x,by=None,me=x["by"]==mine,**({"text":"🔒 "+time.strftime("%d/%m %H:%M",time.gmtime(x["unlock"]+21600))+" এ খুলবে","type":"text"} if x["by"]!=mine and x.get("unlock",0)>time.time() else {})) for x in r["msg"]])
+            my={k:me.get(k,"") for k in ("name","uid","photo")},mate={k:other.get(k,"") for k in ("name","photo")} if other else None,
+            msg=[dict(x,by=None,hide=None,fresh=time.time()-x.get("at",0)<=180,me=x["by"]==mine,**({"text":"🔒 "+time.strftime("%d/%m %H:%M",time.gmtime(x["unlock"]+21600))+" এ খুলবে","type":"text"} if x["by"]!=mine and x.get("unlock",0)>time.time() else {})) for x in r["msg"] if mine not in x.get("hide",[])])
 
 L_TYPES={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","audio/webm":"weba","audio/mp4":"m4a"}
 @app.post("/love/upload")
@@ -6182,6 +6192,10 @@ def love_admin():          # room controls + the per-room chat archive
             r["all"]=True
             for x in r["msg"]: x["unlock"]=0
         if a=="lock" and r: r["all"]=False
+        if a=="wipe" and r:
+            r.update(points=0,pet=0,streak=0,day=0,all=False)
+            r["msg"]=[x for x in r["msg"] if x["by"]!="admin"]
+            for m in r["m"].values(): m.update(sent=0,hearts=0,pets=0)
         if a=="schedule" and r:
             r["n"]+=1; r["msg"].append({"id":r["n"],"by":"admin","type":"text","text":str(j.get("text",""))[:4000],"star":False,"unlock":time.time()+min(max(float(j.get("value") or 0),0),8760)*3600})
         if a=="theme" and j.get("value") in ("plum","noir","rose"): d["theme"]=j["value"]
@@ -6189,6 +6203,7 @@ def love_admin():          # room controls + the per-room chat archive
         if a=="reset": d["reset"]=int(time.time())
         if a=="clean":
             used={x["text"] for q in d["rooms"].values() for x in q["msg"]}
+            used|={m.get("photo") for q in d["rooms"].values() for m in q["m"].values()}
             used|={x["text"] for f in os.listdir(LOVE_LOG) for x in l_read(f.split(".")[0])}
             for n in os.listdir(LOVE_DIR):
                 p=os.path.join(LOVE_DIR,n)

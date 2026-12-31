@@ -91,7 +91,7 @@ for(const[box,list]of[['pets',Object.keys(PETS)],['hats',Object.keys(HAT)],['eye
 for(const n of list){const b=document.createElement('button'),ok=open_(n),g=GOAL[n];b.className=look[k]===n?'on':'';
 b.innerHTML=(k==='pet'?doll(n,'none','none',look.glow):'')+`<b>${PETS[n]?PETS[n][0]:n[0].toUpperCase()+n.slice(1)}</b>`+(ok?'':`<small>Locked · ${g[0]}<br>${ST[g[1]]||0}/${g[2]}</small><progress max="${g[2]}" value="${ST[g[1]]||0}"></progress>`);
 b.disabled=!ok;b.onclick=()=>{look[k]=n;dress()};$(box).append(b)}}}
-function stats(d){const n={...d.stats,streak:d.streak,points:d.points,all:d.all};if(JSON.stringify(n)!==JSON.stringify(ST)){ST=n;dress()}}
+function stats(d){queueMicrotask(tasks);const n={...d.stats,streak:d.streak,points:d.points,all:d.all};if(JSON.stringify(n)!==JSON.stringify(ST)){ST=n;for(const[k,v]of[['pet','kitty'],['hat','none'],['eye','none']])if(!open_(look[k]))look[k]=v;dress()}}
 const $=id=>document.getElementById(id),A=window.LoveApp||{start(){},stop(){},login(){},style(){},copy(t){navigator.clipboard.writeText(t)}};
 let S=JSON.parse(localStorage.love||'null'),sig='',ac;
 for(let k=0;k<12;k++)document.body.insertAdjacentHTML('beforeend',`<i style="left:${k*8.5}%;animation-delay:${k*1.3%9}s">♥</i>`);
@@ -102,14 +102,14 @@ const head=()=>S?{'X-Room':S.code,'X-Key':S.key}:{};
 async function api(op,b){const r=await fetch('/love/'+op,{method:'POST',headers:{'Content-Type':'application/json',...head()},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok){if(r.status==401){localStorage.removeItem('love');S=null;show('s0')}throw alert(j.error)}return j}
 async function enter(op){S=null;const j=await api(op,{code:$('code').value});S={code:j.code,key:j.key};localStorage.love=JSON.stringify(S);begin()}
 function begin(){show('main');A.login(S.code,S.key);sync()}
-function draw(d){$('note').textContent=d.notice;const p=d.points,h=MOODS;document.body.className=d.theme;musicOn=d.music;
+function draw(d){$('note').textContent=d.notice;const p=d.points,h=MOODS;document.body.className=d.theme;me(d);musicOn=d.music;
 $('st').textContent=`রুম কোড: ${S.code} · ${d.joined?(d.online?'● অনলাইনে':'○ অফলাইনে'):'সঙ্গীর অপেক্ষা…'} · ${h[d.mood]} · ✦ ${p} · ধারা ${d.streak} দিন`;
 stats(d);$('agree').hidden=d.agreed;
 const n=JSON.stringify([d.msg,d.seen]);if(n==sig)return;sig=n;$('list').textContent='';
 for(const m of d.msg.filter(m=>!jar||m.star||m.text.startsWith("🔒"))){const e=document.createElement('div');e.className='m'+(m.me?' me':'');const media=['img','video','audio'].includes(m.type);const c=document.createElement(media?m.type:'div');if(media){c.src='/love/file/'+encodeURIComponent(m.text);c.controls=true}else if(STK[m.text]){c.innerHTML=STK[m.text];c.className='stk'}else c.textContent=m.text;
 const s=document.createElement('small');s.textContent=m.me?(d.seen>=m.id?'Seen':'Not seen yet'):'';e.append(c,s);
 const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;e.append(b)};btn(m.star?'★ Saved':'☆ Save',()=>api('star',{id:m.id}).then(draw));
-if(m.me)btn('Delete',()=>api('delete',{id:m.id}).then(draw));else btn('Reply',()=>$('t').focus());$('list').append(e)}}
+btn('Delete',function(){this.remove();btn('Delete for me',()=>api('delete',{id:m.id}).then(draw));if(m.me&&m.fresh)btn('Delete for everyone',()=>api('delete',{id:m.id,all:1}).then(draw))});if(!m.me)btn('Reply',()=>$('t').focus());$('list').append(e)}}
 async function sync(){if(!S)return;const d=await api('sync');draw(d);if(d.unread&&!document.hidden)api('seen')}
 const send=(type,text,lock)=>api('send',{type,text,lock}).then(draw),mood=m=>api('mood',{mood:m});
 for(const e in STK){const b=document.createElement('button');b.innerHTML=STK[e];b.onclick=()=>{send('emoji',e);fly(e)};$('em').append(b)}
@@ -117,9 +117,15 @@ const MOODS={happy:'Happy',sad:'Sad',angry:'Angry',miss:'Miss You',sleepy:'Sleep
 for(const k in MOODS){const b=document.createElement('button');b.textContent=MOODS[k];b.onclick=()=>{mood(k);for(const x of $('moods').children)x.classList.toggle('on',x===b)};$('moods').append(b)}
 function fly(e){const s=document.createElement('span');s.className='fly';s.innerHTML=STK[e]||STK['❤️'];document.body.append(s);setTimeout(()=>s.remove(),1000)}
 async function up(f){if(!f)return;const d=new FormData();d.append('f',f);const j=await(await fetch('/love/upload',{method:'POST',headers:head(),body:d})).json();if(!j.ok)return alert(j.error);send(f.type.startsWith('audio')?'audio':f.type.startsWith('video')?'video':'img',j.name)}
-let rec,held;const mic=$('mic');
-mic.onpointerdown=async()=>{held=true;const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!held)return s.getTracks().forEach(t=>t.stop());const c=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>c.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());up(new File(c,'v',{type:rec.mimeType.split(';')[0]}))};rec.start();mic.classList.add('rec');mic.textContent='Release to Send'};
-mic.onpointerup=mic.onpointercancel=()=>{held=false;mic.classList.remove('rec');if(rec&&rec.state=='recording')rec.stop();mic.textContent='Hold to Talk'};
+let rec,locked,down,drop,t0,y0;const mic=$('mic');
+const idle=()=>{down=locked=false;mic.classList.remove('rec');$('recbar').hidden=true};
+function stop(cancel){drop=cancel;if(rec&&rec.state=='recording')rec.stop();idle()}
+mic.onpointerdown=async e=>{if(locked)return stop(false);mic.setPointerCapture(e.pointerId);down=true;drop=false;y0=e.clientY;t0=Date.now();
+let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){idle();return alert('মাইক্রোফোনের অনুমতি দাও')}
+if(!down)return s.getTracks().forEach(t=>t.stop());const c=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>c.push(e.data);
+rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(!drop)up(new File(c,'v',{type:rec.mimeType.split(';')[0]}))};rec.start();mic.classList.add('rec');$('recbar').hidden=false;$('hint').textContent='লক করতে উপরে টানো ↑'};
+mic.onpointermove=e=>{if(down&&!locked&&y0-e.clientY>60){locked=true;$('hint').textContent='লক হয়েছে। পাঠাতে মাইক চাপো'}};
+mic.onpointerup=()=>{if(down&&!locked)stop(Date.now()-t0<700)};mic.onpointercancel=()=>{if(!locked)stop(true)};
 // soft music: generated notes, starts on first touch, stops in background
 addEventListener('pointerdown',()=>{ac=new AudioContext();let k=0;setInterval(()=>{if(!musicOn||document.hidden||rec?.state=='recording')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=[261.6,329.6,392,493.9,440,392,329.6,293.7][k++%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.linearRampToValueAtTime(0,t+1.6);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.7)},900)},{once:true});
 function count(){const s=localStorage.since;$('since').value=s||'';$('days').textContent=s?`❤️ একসাথে ${Math.max(0,Math.floor((Date.now()-new Date(s))/864e5))} দিন`:'যেদিন থেকে শুরু, সেই তারিখটা দাও'}count();
@@ -131,8 +137,38 @@ happy:'M12 3a9 9 0 100 18 9 9 0 000-18M8 14q4 4 8 0M9 9v1M15 9v1',sad:'M12 3a9 9
 P.miss=P.heart;
 function ico(b,k){if(b)b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`)}
 const q=x=>document.querySelector(x);
-ico(q('#s0 button'),'heart');ico(q('[onclick="A.start()"]'),'play');ico(q('[onclick="A.stop()"]'),'stop');ico(q('[onclick="more()"]'),'plus');ico(q('[onclick^="jar"]'),'jar');ico(q('[onclick^="if(t."]'),'send');ico($('mic'),'mic');
+ico(q('#s0 button'),'heart');ico(q('[onclick="A.start()"]'),'play');ico(q('[onclick="A.stop()"]'),'stop');ico(q('[onclick="more()"]'),'plus');ico(q('[onclick^="jar"]'),'jar');ico(q('[onclick^="if(t."]'),'send');
 Object.keys(MOODS).forEach((k,n)=>ico($('moods').children[n],k));
-// the recorder rewrites the mic label, so put the icon back
-new MutationObserver(()=>{if(!$('mic').querySelector('svg'))ico($('mic'),'mic')}).observe($('mic'),{childList:true});
+</script>
+<style>body{padding-bottom:110px}nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;display:flex;align-items:flex-end;justify-content:space-around;background:#1c0713f2;border-top:1px solid #e8c38a66;border-radius:24px 24px 0 0;padding:6px;z-index:8}
+nav button{border:0;background:none;box-shadow:none;font-size:11px;padding:4px;margin:0;min-width:60px}nav b{display:block;font-size:22px}nav .on{color:#ffd36b;background:none}
+nav .home{width:70px;height:70px;border-radius:50%;background:linear-gradient(145deg,#d0567f,#7a2450);transform:translateY(-16px);box-shadow:0 8px 22px #ff6f9f88;animation:float 2.4s ease-in-out infinite}nav .home.on{background:linear-gradient(145deg,#ff7aa8,#a8305f)}@keyframes float{50%{transform:translateY(-22px)}}
+.page>div,.page>details{background:#ffffff12;border:1px solid #e8c38a66;border-radius:24px;padding:12px;margin:12px 0}
+.bar{display:flex;gap:6px;align-items:center}.bar input#t{flex:1;margin:0}.round{width:50px;height:50px;border-radius:50%;padding:0;flex:none;background:#00a884;border:0;touch-action:none}.round svg{width:24px!important;height:24px!important;margin:0!important;fill:none;stroke:#fff;stroke-width:2}.round.rec{transform:scale(1.35);background:#e8474f}.round.rec::after{content:none}
+#list{border-radius:20px;padding:10px;min-height:220px}.pic{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #e8c38a;background:#ffffff22}.chip{width:44px;height:44px;border-radius:50%;margin:4px;border:2px solid #e8c38a}progress{height:8px}</style>
+<script>
+const THEMES=['','linear-gradient(160deg,#a63a68,#2a0719)','linear-gradient(160deg,#1d2b64,#0b0f2a)','linear-gradient(160deg,#0f5b4c,#04201b)','linear-gradient(160deg,#6a2c91,#1b0930)','linear-gradient(160deg,#c2562f,#3a1108)','linear-gradient(160deg,#222,#000)','linear-gradient(160deg,#2a6f97,#052033)','radial-gradient(circle at 30% 20%,#ffb3c6,#8d2f5c 60%,#2a0719)'];
+const el=(tag,cls,html='')=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
+const kids=[...$('main').children],[warn,info,ctrl,moods,emo,comp,jarbox,shop,days,lbox]=kids;
+const page={};for(const k of['inbox','cat','home','task','me']){page[k]=el('section','page');page[k].style.cssText='background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none';$('main').append(page[k])}
+page.home.append(info,ctrl,moods,emo,days,lbox);page.inbox.append(warn,jarbox,comp);page.cat.append(shop);shop.open=true;
+const bar=el('div','bar');bar.append($('t'),$('mic'),el('button','round',`<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>`));
+$('mic').className='round';$('mic').innerHTML=`<svg viewBox="0 0 24 24"><path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3"/></svg>`;
+bar.lastChild.onclick=()=>{if(rec&&rec.state=='recording')return stop(false);if(t.value.trim()){send('text',t.value,+lock.value);t.value=''}};
+const rb=el('div','',`<span id=hint></span> <button onclick="stop(true)">🗑 বাতিল</button>`);rb.id='recbar';rb.hidden=true;
+comp.querySelector('.g2').remove();comp.prepend(rb,bar);
+const head1=el('div','',`<img class=pic id=hpic alt=""><p id=hname></p>`);page.home.prepend(head1);
+page.me.append(el('div','',`<img class=pic id=mypic alt=""><input id=myname class=wide maxlength=30 placeholder="তোমার নাম"><button class="wide gold" onclick="api('profile',{name:myname.value}).then(d=>{draw(d);alert('সেভ হয়েছে')})">নাম সেভ করো</button><label class=file>গ্যালারি থেকে ছবি দাও<input type=file hidden accept="image/jpeg,image/png,image/webp" onchange="photo(this.files[0])"></label><p id=myid></p>`),
+el('div','','<h4>অ্যাপের থিম</h4><div id=themes></div>'),el('div','','<h4>চ্যাটের ব্যাকগ্রাউন্ড</h4><div id=walls></div>'));
+page.task.append(el('div','','<h4>মিশন ও পুরস্কার</h4><div id=tasks></div>'));
+function paint(){const a=THEMES[localStorage.theme|0],w=THEMES[localStorage.wall|0];document.body.style.background=a?a+' fixed':'';$('list').style.background=w||'#0005'}
+for(const[box,key]of[['themes','theme'],['walls','wall']])THEMES.forEach((g,n)=>{const b=el('button','chip',g?'':'✕');if(g)b.style.background=g;b.onclick=()=>{localStorage[key]=n;paint()};$(box).append(b)});paint();
+async function photo(f){if(!f)return;const d=new FormData();d.append('f',f);const j=await(await fetch('/love/upload',{method:'POST',headers:head(),body:d})).json();if(!j.ok)return alert(j.error);draw(await api('profile',{photo:j.name}))}
+function me(d){const u=x=>x&&x.photo?'/love/file/'+x.photo:'';if(!d.my)return;$('mypic').src=u(d.my);if(document.activeElement!==$('myname')&&!$('myname').value)$('myname').value=d.my.name;$('myid').textContent='তোমার ইউনিক কোড: '+d.my.uid;
+$('hpic').src=u(d.mate);$('hname').textContent=d.mate?(d.mate.name||'তোমার সঙ্গী'):'সঙ্গীর অপেক্ষা…'}
+function tasks(){$('tasks').textContent='';for(const[k,g]of Object.entries(GOAL)){const v=Math.min(ST[g[1]]||0,g[2]);$('tasks').append(el('p','',`<b>${PETS[k]?PETS[k][0]:k}</b> ${open_(k)?'✅':'🔒'}<br><small>${g[0]} (${v}/${g[2]})</small><br><progress max=${g[2]} value=${v}></progress>`))}}
+const nav=el('nav','');document.body.append(nav);
+function go(k){for(const n in page)page[n].hidden=n!==k;for(const b of nav.children)b.classList.toggle('on',b.dataset.k===k);scrollTo(0,0)}
+for(const[k,i,l]of[['inbox','💬','Inbox'],['cat','🐱','Cat'],['home','🏠','Home'],['task','🎯','Task'],['me','👤','Profile']]){const b=el('button',k=='home'?'home':'',`<b>${i}</b>${l}`);b.dataset.k=k;b.onclick=()=>go(k);nav.append(b)}
+go('home');const sync_nav=()=>nav.hidden=$('main').hidden;new MutationObserver(sync_nav).observe($('main'),{attributes:true});sync_nav();
 </script>
