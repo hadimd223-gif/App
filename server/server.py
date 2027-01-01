@@ -6103,7 +6103,7 @@ def love_api(op):
         d=l_load()
         if op in ("create","join"):
             ip=request.remote_addr; t=[x for x in love_tries.get(ip,[]) if x>time.time()-600]
-            if len(t)>=15: return err("একটু পরে চেষ্টা করুন",429)
+            if len(t)>=15: return err("Please try again later",429)
             love_tries[ip]=t+[time.time()]
             if op=="create":
                 code=str(_sc.randbelow(900000)+100000)
@@ -6111,12 +6111,12 @@ def love_api(op):
                 d["rooms"][code]={"m":{},"msg":[],"points":0,"n":0}
             else: code=str(j.get("code",""))
             r=d["rooms"].get(code)
-            if not r: return err("কোড মেলেনি")
-            if len(r["m"])>=2: return err("এই রুমে ২ জন আছে")
+            if not r: return err("Code not found")
+            if len(r["m"])>=2: return err("This room already has 2 people")
             key=_sc.token_hex(16); r["m"][key]={"mood":"happy","seen":0,"at":time.time()}
             l_save(d); return jsonify(ok=True,code=code,key=key)
         r,me=l_who(d)
-        if not me: return err("রুম নেই",401)
+        if not me: return err("Room not found",401)
         mine=request.headers.get("X-Key"); me["at"]=time.time()
         code=request.headers.get("X-Room","")
         if op=="agree": me["ok"]=True; me["name"]=str(j.get("name",""))[:30].strip()
@@ -6125,26 +6125,32 @@ def love_api(op):
             me["name"]=str(j.get("name",me.get("name","")))[:30].strip()
             p=str(j.get("photo",""))
             if p.rsplit(".",1)[-1] in ("jpg","png","webp") and os.path.basename(p)==p: me["photo"]=p
-        if op=="send" and not me.get("ok"): return err("আগে অ্যাপ খুলে সেভ হওয়ার নোটিশে রাজি হও",403)
+        if op=="send" and not me.get("ok"): return err("Open the app and accept the saving notice first",403)
         other=next((v for k,v in r["m"].items() if k!=mine),None)
         if op=="send":
             k="hearts" if j.get("type")=="emoji" else "sent"; me[k]=me.get(k,0)+1
             r["n"]+=1; r["points"]+=1
             day=int((time.time()+21600)//86400)
             if r.get("day")!=day: r["streak"]=r.get("streak",0)+1 if r.get("day")==day-1 else 1; r["day"]=day
-            r["msg"].append({"id":r["n"],"by":mine,"type":str(j.get("type","text"))[:6],"text":str(j.get("text",""))[:4000],"star":False,"at":time.time(),"unlock":time.time()+min(max(float(j.get("lock",0) or 0),0),8760)*3600})
-            m=r["msg"][-1]; l_log(code,{"id":m["id"],"at":time.time(),"who":me.get("name") or "সদস্য "+mine[:4],"type":m["type"],"text":m["text"]})
+            r["msg"].append({"id":r["n"],"by":mine,"type":str(j.get("type","text"))[:6],"text":str(j.get("text",""))[:4000],"star":False,"q":str(j.get("q",""))[:100],"at":time.time(),"unlock":time.time()+min(max(float(j.get("lock",0) or 0),0),8760)*3600})
+            m=r["msg"][-1]; l_log(code,{"id":m["id"],"at":time.time(),"who":me.get("name") or "Member "+mine[:4],"type":m["type"],"text":m["text"]})
             for x in [x for x in r["msg"][:-300] if not x["star"]]: r["msg"].remove(x)
         elif op=="mood" and j.get("mood") in ("happy","sad","angry","miss","sleepy","busy","hungry"): me["mood"]=j["mood"]
         elif op=="pet": r["pet"]=r.get("pet",0)+1; me["pets"]=me.get("pets",0)+1
         elif op=="seen": me["seen"]=r["n"]
         elif op=="opened": me["letter"]=max(me.get("letter",0),int(j.get("id",0) or 0))
+        elif op=="react" and 0<len(str(j.get("e","")))<=8:
+            for x in r["msg"]:
+                if x["id"]==j.get("id"):
+                    rc=x.setdefault("react",{})
+                    if rc.get(mine)==j["e"]: rc.pop(mine)
+                    else: rc[mine]=j["e"]
         elif op in ("star","delete"):
             for x in list(r["msg"]):
                 if x["id"]==j.get("id"):
                     if op=="star": x["star"]=not x["star"]
                     elif j.get("all"):
-                        if x["by"]!=mine or time.time()-x.get("at",0)>180: return err("৩ মিনিট পার হয়ে গেছে, শুধু নিজের কাছ থেকে মুছতে পারবে",403)
+                        if x["by"]!=mine or time.time()-x.get("at",0)>180: return err("3 minutes have passed. You can only delete for yourself",403)
                         r["msg"].remove(x); l_log(code,{"deleted":x["id"],"at":time.time()})
                     else: x.setdefault("hide",[]).append(mine)
         l_save(d)
@@ -6158,7 +6164,7 @@ def love_api(op):
             streak=r.get("streak",0) if r.get("day",0)>=int((time.time()+21600)//86400)-1 else 0,
             petted=other.get("pets",0) if other else 0,stats={k:me.get(k,0) for k in ("sent","hearts","pets")},theme=d.get("theme","plum"),music=d.get("music",True),reset=d.get("reset",0),
             my={k:me.get(k,"") for k in ("name","uid","photo")},mate={k:other.get(k,"") for k in ("name","photo")} if other else None,
-            msg=[dict(x,by=None,hide=None,fresh=time.time()-x.get("at",0)<=180,me=x["by"]==mine,**({"text":"🔒 "+time.strftime("%d/%m %H:%M",time.gmtime(x["unlock"]+21600))+" এ খুলবে","type":"text"} if x["by"]!=mine and x.get("unlock",0)>time.time() else {})) for x in r["msg"] if mine not in x.get("hide",[])])
+            msg=[dict(x,by=None,hide=None,react=None,rx=list(x.get("react",{}).values()),fresh=time.time()-x.get("at",0)<=180,me=x["by"]==mine,**({"text":"🔒 "+time.strftime("%d/%m %H:%M",time.gmtime(x["unlock"]+21600))+" unlock time","type":"text"} if x["by"]!=mine and x.get("unlock",0)>time.time() else {})) for x in r["msg"] if mine not in x.get("hide",[])])
 
 L_TYPES={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","audio/webm":"weba","audio/mp4":"m4a"}
 @app.post("/love/upload")
@@ -6167,7 +6173,7 @@ def love_upload():
     f=request.files.get("f")
     if not me or not f: return err("not allowed",401)
     ext=L_TYPES.get(f.mimetype); blob=f.read(25*1024*1024+1)
-    if not ext or len(blob)>25*1024*1024: return err("এই ফাইল চলবে না (সর্বোচ্চ ২৫MB)")
+    if not ext or len(blob)>25*1024*1024: return err("File not supported (max 25MB)")
     name=_sc.token_hex(16)+"."+ext
     with open(os.path.join(LOVE_DIR,name),"wb") as out: out.write(blob)
     return jsonify(ok=True,name=name)

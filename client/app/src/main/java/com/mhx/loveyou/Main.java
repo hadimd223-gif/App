@@ -13,6 +13,7 @@ public class Main extends Activity {
     requestPermissions(Build.VERSION.SDK_INT>=33?new String[]{"android.permission.RECORD_AUDIO","android.permission.POST_NOTIFICATIONS"}:new String[]{"android.permission.RECORD_AUDIO"},2);
     w.loadUrl(SERVER+"/love");}
   protected void onActivityResult(int q,int r,Intent d){if(q==1&&pick!=null){pick.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r,d));pick=null;}}
+  public void onBackPressed(){w.evaluateJavascript("!!(window.back1&&back1())",r->{if(!"true".equals(r))finish();});}
   SharedPreferences p(){return getSharedPreferences("love",0);}
   @JavascriptInterface public void login(String c,String k){p().edit().putString("code",c).putString("key",k).apply();}
   @JavascriptInterface public void style(String pet,String glow,int size,int alpha){p().edit().putString("pet",pet).putString("glow",glow).putInt("size",size).putInt("alpha",alpha).apply();}
