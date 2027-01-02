@@ -496,11 +496,6 @@ code{color:#7a3b00}
 
 
 
-<div class="card"><div class="hd"><h2>🧩 Magisk MODULE Manager</h2></div>
-<p class="hint">এখানে একাধিক Magisk Module ZIP আপলোড করুন। আপলোড করা মডিউল লগইন করা ব্যবহারকারীর MODULE বাটনে দেখা যাবে। ব্যবহারকারী প্রতিটি ZIP নিজে যাচাই করে Magisk-এ ইনস্টল করবে এবং নিজে রিবুট নিশ্চিত করবে।</p>
-<span class="lbl">Magisk Module ZIP বাছুন (একসাথে একাধিক)</span><input id="pf_module_in" type="file" multiple accept=".zip,application/zip"><span class="lbl">একটি ZIP হলে সংরক্ষণের নাম (ঐচ্ছিক)</span><input id="pf_module_name" type="text" maxlength="255" style="width:100%" placeholder="module-name.zip">
-<div class="row" style="margin-top:12px"><button class="btn g" id="pf_module_up">MODULE আপলোড</button><span class="fn" id="pf_module_status"></span></div>
-<div class="tbl" style="margin-top:12px"><table id="pf_module_tbl" style="min-width:300px"></table></div></div>
 <div class="card"><div class="hd"><h2>ফাইল আপলোড — আলাদা ক্যাটাগরি</h2></div>
 <p class="hint">নিজের তৈরি ফাইল এবং Original ফাইল আলাদা করে আপলোড করুন। Magisk Module ZIP-গুলো “নিজের তৈরি ফাইল” অংশে একসাথে নির্বাচন করে আপলোড করতে পারবেন। ইনস্টল করার আগে ব্যবহারকারীকে ফাইল যাচাই করে Magisk অ্যাপ থেকে নিজে ইনস্টল করতে হবে। GitHub Raw URL-ও ব্যবহার করা যাবে।</p>
 <div class="f2">
@@ -508,8 +503,8 @@ code{color:#7a3b00}
  <div style="border:1px solid var(--line);border-radius:12px;padding:12px"><h3>📦 Original ফাইল</h3><span class="lbl">Original ফাইল বাছুন</span><input id="pf_original_in" type="file" multiple><span class="lbl">আপলোডের পর যে নামে সংরক্ষণ হবে (ঐচ্ছিক)</span><input id="pf_original_name" type="text" maxlength="255" style="width:100%" placeholder="Original ফাইলের নির্দিষ্ট নাম"><small class="hint">নাম দিলে একবারে একটি ফাইল নির্বাচন করুন। নাম ফাঁকা রাখলে আপলোড করা ফাইলের আসল নাম থাকবে।</small><div style="margin-top:10px"><button class="btn g" id="pf_original_up">Original ফাইল আপলোড</button></div><div class="tbl" style="margin-top:12px"><table id="pf_original_tbl" style="min-width:300px"></table></div></div>
 </div><div class="pb" id="pf_pb"><i></i></div><div class="lg" id="pf_lg"></div></div>
 
-<div class="card"><div class="hd"><h2>🧷 Dynamic Buttons — অ্যাপে START-এর উপরে দেখা যাবে</h2></div>
-<p class="hint">প্রতিটি বাটনে: লেখা + ফাইল + ফোনের <b>target_path</b> (ফাইলের সম্পূর্ণ পাথ)। ইউজার বাটন চাপলে ফাইলটি target_path-এ বসে — আগে থেকে ওই পাথে ফাইল থাকলে তার snapshot/backup নেওয়া হয়। STOP চাপলে START-এর পরের (এবং adopted) সব পরিবর্তন আগের অবস্থায় ফিরে যায়। ফাইলের আসল নাম ফোনে কোথাও থাকে না।</p>
+<div class="card"><div class="hd"><h2>🧷 MODULE — অ্যাপে সুইচ আকারে (ON করে START)</h2></div>
+<p class="hint"><b>একই নাম দিয়ে একাধিকবার যোগ করলে একটি মডিউলে একাধিক ফাইল হবে।</b> প্রতিটিতে: লেখা + ফাইল + ফোনের <b>target_path</b> (ফাইলের সম্পূর্ণ পাথ)। ইউজার বাটন চাপলে ফাইলটি target_path-এ বসে — আগে থেকে ওই পাথে ফাইল থাকলে তার snapshot/backup নেওয়া হয়। STOP চাপলে START-এর পরের (এবং adopted) সব পরিবর্তন আগের অবস্থায় ফিরে যায়। ফাইলের আসল নাম ফোনে কোথাও থাকে না।</p>
 <div class="tbl"><table id="db_tbl" style="min-width:420px"></table></div>
 <input type="hidden" id="db_id" value="0">
 <div class="f2"><div><span class="lbl">বাটনের লেখা (label)</span><input id="db_label" maxlength="40" style="width:100%" placeholder="যেমন: Skin Pack 1"></div>
@@ -987,7 +982,7 @@ function drawFiles(){
   const original=F.filter(f=>f.category==='original');
   const modules=F.filter(f=>f.category==='module');
   const table=(arr)=>'<tr><th>নাম</th><th>সাইজ</th><th>Mandatory</th><th>অ্যাকশন</th></tr>'+(arr.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td>${fsz(f.size)}</td><td><input type="checkbox" data-req="${esc(f.id)}" ${f.required_download?'checked':''} title="Mandatory Download"></td><td style="white-space:nowrap"><button class="ic" data-fc="${esc(f.id)}" title="লিংক কপি">${ic('copy')}</button><button class="ic d" data-fx="${esc(f.id)}" title="মুছুন">${ic('trash')}</button></td></tr>`).join('')||'<tr><td colspan="4" class="emp">এই ক্যাটাগরিতে ফাইল নেই</td></tr>');
-  $('#pf_custom_tbl').innerHTML=table(custom);$('#pf_original_tbl').innerHTML=table(original);$('#pf_module_tbl').innerHTML=table(modules);
+  $('#pf_custom_tbl').innerHTML=table(custom);$('#pf_original_tbl').innerHTML=table(original);
   const opts=(arr,label)=>'<option value="">— '+label+' —</option>'+arr.map(f=>`<option value="${esc(furl(f))}">${esc(f.name)} (${fsz(f.size)})</option>`).join('');
   $('#pb_mod_sel').innerHTML=opts(custom,'নিজের তৈরি ফাইল বাছুন');
   $('#pb_org_sel').innerHTML=opts(original,'Original ফাইল বাছুন');
@@ -1092,7 +1087,7 @@ async function quickUp(category,inp,urlSel,fnSel){
  }catch(e){fn.textContent='✗ '+e;box.classList.remove('ok');toast(e)}inp.value=''}
 $('#pb_mod_up').onchange=e=>quickUp('custom',e.target,'#pb_mod','#pb_mod_fn');
 $('#pb_org_up').onchange=e=>quickUp('original',e.target,'#pb_org','#pb_org_fn');
-$('#pf_custom_up').onclick=()=>uploadCategory('custom');$('#pf_original_up').onclick=()=>uploadCategory('original');$('#pf_module_up').onclick=()=>uploadCategory('module');
+$('#pf_custom_up').onclick=()=>uploadCategory('custom');$('#pf_original_up').onclick=()=>uploadCategory('original');if($('#pf_module_up'))$('#pf_module_up').onclick=()=>uploadCategory('module');
 $('#pb_mod_sel').onchange=e=>{if(e.target.value){$('#pb_mod').value=e.target.value;e.target.value=''}};
 $('#pb_org_sel').onchange=e=>{if(e.target.value){$('#pb_org').value=e.target.value;e.target.value=''}};
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-fc],[data-fx]');if(!c||!PC)return;

@@ -172,8 +172,26 @@ public final class SecureStore {
 
     public static synchronized String exportBlob(Item it, File dst) { return exportFile(blobPath(it.alias, it.sha), dst); }
 
+    /** hidden random-letter name: a-z only, no extension, derived from a per-phone random salt kept in the root folder */
     private static String blobPath(String alias, String sha) {
-        return root() + "/store/blob_" + sha256str(alias + ":" + sha).substring(0, 24) + ".bin";
+        byte[] h;
+        try { h = MessageDigest.getInstance("SHA-256").digest((salt() + alias + ":" + sha).getBytes("UTF-8")); } catch (Exception e) { throw new IllegalStateException(e); }
+        StringBuilder n = new StringBuilder(".");
+        for (byte b : h) n.append((char) ('a' + ((b & 0xff) % 26)));
+        return root() + "/store/" + n;
+    }
+
+    private static String salt = null;
+    private static synchronized String salt() {
+        if (salt != null) return salt;
+        String f = root() + "/salt", s = readRoot(f).trim();
+        if (!s.matches("[0-9a-f]{64}")) {
+            byte[] b = new byte[32];
+            new java.security.SecureRandom().nextBytes(b);
+            s = hex(b);
+            if (!writeRoot(f, s)) Log.e(TAG, "salt not saved");
+        }
+        return salt = s;
     }
 
     /** write text into a root-only file (atomic: tmp + mv) */
@@ -198,10 +216,12 @@ public final class SecureStore {
     public static boolean blobValid(Item it) {
         if (root() == null || it.alias.isEmpty() || it.sha.isEmpty()) return false;
         String b = blobPath(it.alias, it.sha);
-        RootUtil.Res r = FastRoot.run("b=" + q(b) + "; [ -f \"$b\" ] && { echo H=$(sha256sum \"$b\" | cut -d' ' -f1); echo M=$(stat -c %a:%u:%g \"$b\"); }", 60000L);
-        boolean ok = it.sha.equals(val(r.out, "H")) && "600:0:0".equals(val(r.out, "M"));
-        Log.i(TAG, "check blob alias=" + it.alias + " -> " + (ok ? "VALID" : "MISSING/INVALID"));
-        return ok;
+        if (it.size > 0) {
+            RootUtil.Res st = FastRoot.run("stat -c %s:%a:%u:%g " + q(b) + " 2>/dev/null", 20000L);
+            return st.out.trim().equals(it.size + ":600:0:0");
+        }
+        RootUtil.Res r = FastRoot.run("b=" + q(b) + "; [ -f \"$b\" ] && echo H=$(sha256sum \"$b\" | cut -d' ' -f1)", 60000L);
+        return it.sha.equals(val(r.out, "H"));
     }
 
     /** tmp (app cache, downloaded) -> verified -> protected blob. Returns null on success, else the error. */
@@ -442,7 +462,7 @@ public final class SecureStore {
         String want = readRoot(f + ".sha").trim();
         if (!want.matches("[0-9a-f]{64}")) return "MISS";
         final String t = norm(target);
-        String err = snapshot(t, "zip");
+        String err = snapshot(t, key.startsWith("compare|") ? "compare" : "zip");
         if (err != null) return err;
         remountRw(t);
         RootUtil.Res r = FastRoot.run("s=" + q(f) + "; d=" + q(t) + "; w=" + q(want) + "; [ -f \"$s\" ] || { echo ERR=miss; }; if [ -f \"$s\" ]; then p=$(dirname \"$d\"); [ -d \"$p\" ] || mkdir -p \"$p\"; chattr -i \"$d\" 2>/dev/null; "
@@ -458,7 +478,7 @@ public final class SecureStore {
         if (root() == null) return;
         String sha = sha256(src), f = outPath(version, key);
         if (sha.isEmpty()) return;
-        FastRoot.run("rm -f " + q(zipDir()) + "/out_*; cat " + q(src.getAbsolutePath()) + " > " + q(f) + " && chown 0:0 " + q(f) + " && chmod 600 " + q(f), 600000L);
+        FastRoot.run("mkdir -p " + q(zipDir()) + "; rm -f " + q(zipDir()) + "/out_*_" + sha256str(key).substring(0, 16) + ".bin*; cat " + q(src.getAbsolutePath()) + " > " + q(f) + " && chown 0:0 " + q(f) + " && chmod 600 " + q(f), 600000L);
         writeRoot(f + ".sha", sha);
     }
 

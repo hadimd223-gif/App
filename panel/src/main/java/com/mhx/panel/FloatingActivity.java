@@ -1246,7 +1246,7 @@ public class FloatingActivity extends Service {
         linear_close.addView(closeGlyph, new LinearLayout.LayoutParams(-1, -1));
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(dp(32), dp(32));
         closeLp.rightMargin = dp(2);
-        header.addView(linear_close, closeLp);
+        // no close button in the floating window: minimise only; STOP inside the app closes it
         headerClose = null;
 
         // START menu (shown first) + the real menu body (hidden until START is done)
@@ -2160,6 +2160,7 @@ public class FloatingActivity extends Service {
                 try {
                     if (!root) toastError("Root permission required");
                     else if (result) toastSuccess(cfg.label + (userOff ? " Original restored" : " Original replaced"));
+                    if (root && result && !userOff) { switchStates.put(cfg.id, false); renderRows(); }   // timer put the original back -> switch OFF
                     else toastError(cfg.label + " Original failed: " + (why.isEmpty() ? "unknown" : why));
                 } catch (Throwable ignored) {}
             }

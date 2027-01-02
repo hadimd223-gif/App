@@ -1,0 +1,6 @@
+- Magisk MODULE card + admin manager removed. Admin "MODULE" builder (name + file + target path; same name = one module). App shows each as a switch; ON ones are pasted on START; choice is remembered.
+- START no longer restores on the second press; it applies and opens the target app. STOP closes the floating window and restores.
+- Compare: server computes the difference once (first phone); each phone merges once and later pastes the saved result.
+- Stored admin files: hidden random-letter names in /data/adb/mhxpanel/store (root only, 600, immutable where supported); not re-downloaded/re-hashed every time.
+- Floating window: X button removed (minimise only); a switch turns itself OFF when the timer puts the original back.
+- Root users can still copy these files. Floating-menu button files still use the app-private cache (unchanged). Not compiled here.

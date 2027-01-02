@@ -36,6 +36,10 @@ final class CompareStep {
         File orig = new File(tmp, "orig.zip"), delta = new File(tmp, "delta.zip"), merged = new File(tmp, "merged.zip");
         try {
             RootUtil.forceStop(pkg);
+            final int ver = c.optInt("version");
+            final String key = "compare|" + target;
+            String hit = SecureStore.putCached(ver, key, target);       // done once already -> just paste the saved result
+            if (!"MISS".equals(hit)) return hit;
             String e = SecureStore.exportFile(target, orig);
             if (e != null) return e;
             JSONObject d = c.optJSONObject("delta");
@@ -53,6 +57,7 @@ final class CompareStep {
             if (xe != null) return xe;
             int n = ApkMerge.merge(orig, delta, merged);
             String pe = SecureStore.putFile(merged, target, REF);   // original is backed up first
+            if (pe == null) SecureStore.cacheExtracted(merged, ver, key);
             if (pe == null) Log.i("MHXStore", "compare: " + n + " file(s) swapped into " + target);
             return pe;
         } catch (Exception ex) {
